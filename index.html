@@ -184,7 +184,18 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .czrevp{width:170px;height:130px;margin:0 auto;display:grid;place-items:center;animation:czpop .6s cubic-bezier(.2,1.6,.4,1)}.czrevp .skp{width:100%}
 .czg .czsk.big{margin-top:14px}
 .volrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;background:var(--s2);border-radius:14px}.volrow input{flex:1;accent-color:#ff4f86;height:28px}.volrow b{min-width:44px;text-align:right;font-size:13px}
+.appver2{display:inline-block;margin-top:6px;font-size:11.5px;opacity:.75}
 .appver{text-align:center;color:var(--dim);font-size:11.5px;opacity:.7;margin:26px 0 6px}
+.live.on i{min-width:20px!important;width:auto!important;height:20px!important;font-size:12px!important;padding:0 5px!important;border-radius:10px!important}.live span:empty{display:none}
+body[data-col=rose]{--a1:#ff8fc7!important;--a2:#c084fc!important}body[data-col=menthe]{--a1:#34d399!important;--a2:#22d3ee!important}body[data-col=ocean]{--a1:#38bdf8!important;--a2:#6366f1!important}
+body[data-col=galaxie]{--a1:#a855f7!important;--a2:#ec4899!important}body[data-col=lave]{--a1:#f97316!important;--a2:#dc2626!important}body[data-col=or]{--a1:#facc15!important;--a2:#f59e0b!important}
+#czfx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}#czfx i{position:absolute;top:-40px;font-style:normal;animation:czfall linear infinite;opacity:.85}
+@keyframes czfall{to{transform:translateY(calc(100vh + 80px)) rotate(360deg)}}
+.czdec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.czdc{position:relative;border-radius:16px;border:2px dashed #ffffff26;padding:12px 6px;text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.czdc span{font-size:30px}.czdc small{font-size:10.5px;color:var(--dim)}.czdc em{font-style:normal;font-size:9px;font-weight:800;color:var(--rc)}
+.czdc.ok{border:2px solid var(--rc);background:var(--s1)}.czdc.on{box-shadow:0 0 0 3px #22c55e}.czdc.on::after{content:'✓ activé';position:absolute;top:4px;right:6px;font-size:9px;font-weight:800;color:#22c55e}
+.czsw{width:44px;height:28px;border-radius:10px;border:2px solid #fff3}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -207,7 +218,7 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .live{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
 .clk{font:700 22px/1 ui-monospace,'SF Mono',Menlo,monospace;font-variant-numeric:tabular-nums;color:#ff4f86;text-shadow:0 0 6px #ff4f86,0 0 16px #ff4f8699;letter-spacing:1px;padding:5px 9px;border-radius:8px;background:#000;border:1px solid #ff4f8655}
 .clk b{font-weight:700;transition:opacity .2s}.clk.off b{opacity:.15}
-@media(max-width:420px){.live>span:first-of-type{display:inline;font-size:11px;font-weight:700;white-space:nowrap;color:var(--ok)}.live.on i{min-width:8px!important;height:8px!important;font-size:0!important;padding:0!important}.brand{font-size:15px;white-space:nowrap}.clk{font-size:19px;padding:4px 7px}.live{gap:4px}}
+@media(max-width:420px){.live>span:first-of-type{display:inline;font-size:11px;font-weight:700;white-space:nowrap;color:var(--ok)}.brand{font-size:15px;white-space:nowrap}.clk{font-size:19px;padding:4px 7px}.live{gap:4px}}
 .live i{min-width:8px;height:8px;border-radius:50%;background:#777;font:800 0px var(--fb);color:#06210f;display:grid;place-items:center;font-style:normal}.live.on i{min-width:17px;height:17px;border-radius:9px;font-size:11px;padding:0 4px}
 .live.on i{background:var(--ok);box-shadow:0 0 0 3px #2fd27a33}
 main{max-width:620px;margin:auto;padding:18px}
@@ -804,7 +815,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213162612';
+const APPVER='20261213172722';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!((typeof GAME!=='undefined'&&GAME)||$('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -910,7 +921,7 @@ ${petsStrip()}
 <details><summary>Et si on oublie le code familial ?</summary><p>Personne ne peut le retrouver, même pas Fiona. Garde-le bien en tête, ou note-le sur un papier rangé dans un endroit sûr. Ne l'envoie jamais par message.</p></details>
 <details><summary>Comment recevoir les alertes même appli fermée ?</summary><p>1. Installe l'appli gratuite « ntfy » depuis l'App Store.<br>2. Dans My Casa, va dans « Maison » → « Alertes sur l'iPhone » et touche « Copier mon nom d'alerte ».<br>3. Ouvre ntfy, touche +, colle le nom, touche « Subscribe ».<br>4. Autorise les notifications.<br>C'est tout : tu seras prévenue à chaque nouvelle tâche, même téléphone verrouillé.</p></details>
 <details><summary>C'est gratuit ?</summary><p>Oui, 100 % gratuit. Pas de compte à créer, pas d'abonnement, et on ne te demandera jamais de payer quoi que ce soit pour l'appli.</p></details>
-<p class="foot">My Casa, Ta Casa · rien que pour des reines 👑</p>`};
+<p class="foot">My Casa, Ta Casa · rien que pour des reines 👑<br><span class="appver2">${verTxt()}</span></p>`};
 
 V.missions=()=>{let L=missions.slice().sort((a,b)=>b.ts-a.ts);
 L=L.filter(m=>mf==='moi'?isTodo(m):mf==='env'?m.from===me&&!closed(m):closed(m)).filter(m=>cf==='all'||m.cat===cf);
@@ -1113,29 +1124,46 @@ a.addEventListener('click',tap);GAME.stop=()=>{clearInterval(timer);a.removeEven
 const czStart=()=>{if(!GAME)return;try{if(GAME.stop)GAME.stop()}catch(e){}GAME.stop=null;GAME.score=0;czScore(0);try{({pluie:czPluie,coucou:czCoucou,saut:czSaut,memory:czMemory})[GAME.g]()}catch(err){const a=$('#czga');if(a)a.innerHTML=`<div class="czintro"><h2>Oups 😿</h2><p>Le jeu n'a pas pu démarrer. Fais une capture de cet écran et envoie-la :</p><p style="font-size:12px;word-break:break-all">${esc(String(err&&err.message||err))}</p><button class="btn sec" data-czq>Fermer</button></div>`}};
 
 /* boule surprise */
+
+const CZD=[
+['d_coeurs','Pluie de cœurs','fx','c','',['💗','💖','💕']],['d_confettis','Confettis','fx','c','',['🎊','🎉','✨']],['d_rose','Thème rose bonbon','col','c','','rose'],
+['d_etoiles','Étoiles filantes','fx','r','',['⭐','✨','🌟']],['d_petales','Pétales','fx','r','',['🌸','🌺','🌷']],['d_menthe','Thème menthe','col','r','','menthe'],['d_ocean','Thème océan','col','r','','ocean'],
+['d_papillons','Papillons','fx','e','',['🦋','🦋','✨']],['d_pattes','Pattes de chat','fx','e','',['🐾','🐾','💖']],['d_galaxie','Thème galaxie','col','e','','galaxie'],['d_lave','Thème lave','col','e','','lave'],
+['d_or','Pluie d\'or','fx','l','',['💛','🪙','✨']],['d_artifice','Feu d\'artifice','fx','l','',['🎆','🎇','✨']],['d_royal','Thème or royal','col','l','','or'],
+['d_cadeaux','Pluie de cadeaux','fx','r','noel',['🎁','🎄','⭐']],['d_flocons','Flocons géants','fx','c','hiver',['❄️','❄️','☃️']],['d_arc','Arc-en-ciel','fx','e','printemps',['🌈','☁️','🌸']],
+['d_glaces','Glaces','fx','c','ete',['🍦','🍉','☀️']],['d_feuilles','Feuilles d\'automne','fx','c','automne',['🍂','🍁','🌰']],['d_bonbons','Bonbons','fx','r','halloween',['🍬','🍭','👻']]
+].map(([i,n,k,r,s,v])=>({i,n,k,r,s,v,deco:1}));
+const czDeco=i=>CZD.find(x=>x.i===i);
+const czDecoIcon=d=>d.k==='fx'?d.v[0]:`<span class="czsw" style="display:inline-block;background:linear-gradient(100deg,${({rose:'#ff8fc7,#c084fc',menthe:'#34d399,#22d3ee',ocean:'#38bdf8,#6366f1',galaxie:'#a855f7,#ec4899',lave:'#f97316,#dc2626',or:'#facc15,#f59e0b'})[d.v]})"></span>`;
+let czFxOn='';
+const czDecoApply=()=>{const m=me==='fiona'?(COPS.fiona||{}):{},dc=m.dec||{},col=dc.col&&czDeco(dc.col),fx=dc.fx&&czDeco(dc.fx);
+if(col)document.body.dataset.col=col.v;else delete document.body.dataset.col;
+const want=fx?fx.i:'';if(want===czFxOn)return;czFxOn=want;$('#czfx')?.remove();if(!fx)return;const L=document.createElement('div');L.id='czfx';
+L.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%97}%;font-size:${16+(i*7)%14}px;animation-duration:${9+(i*5)%9}s;animation-delay:-${(i*1.7)%12}s">${fx.v[i%fx.v.length]}</i>`).join('');document.body.appendChild(L)};
+const czDecoToggle=i=>{const d=czDeco(i),m=czMine();if(!d||!m.stk[i])return;m.dec=m.dec||{};m.dec[d.k]=m.dec[d.k]===i?'':i;czSave();czDecoApply();render();toast('🎨 Décoration',m.dec[d.k]?d.n+' activée !':d.n+' désactivée')};
 const czGacha=()=>{const m=czMine();if(m.coins<CZCOST)return;const s=czSeason();let x=Math.random()*CZWT,ra='c';for(const k of ['l','e','r','c']){if(x<CZW[k]){ra=k;break}x-=CZW[k]}
-let pool=CZST.filter(k=>(!k.s||k.s===s)&&k.r===ra);if(!pool.length)pool=CZST.filter(k=>!k.s||k.s===s);const fresh=pool.filter(k=>!m.stk[k.i]),it=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))],dup=!!m.stk[it.i];
+const SRC=Math.random()<.3?CZD:CZST;let pool=SRC.filter(k=>(!k.s||k.s===s)&&k.r===ra);if(!pool.length)pool=SRC.filter(k=>!k.s||k.s===s);const fresh=pool.filter(k=>!m.stk[k.i]),it=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))],dup=!!m.stk[it.i];
 m.coins-=CZCOST;m.stk[it.i]=(m.stk[it.i]||0)+1;if(dup)m.coins+=10;czSave();const g=$('#czball');if(g){g.classList.add('shake');setTimeout(()=>g.classList.remove('shake'),900)}const R_=CZRA[it.r];
-setTimeout(()=>{$('#box').innerHTML=`<div class="grab"></div><div class="czrev"><div class="czrevp">${skPrev(it)}</div><small class="czrar" style="background:${R_[1]}">${R_[0]}</small><h2>${it.n}</h2><p>${dup?'Tu l\'avais déjà : +10 🪙 rendues.':'Nouveau skin ! Mets-le sur un des Cops 🎉'}</p></div><div class="acts">${dup?'':`<button class="btn full" data-czsk="${it.i}">🐾 Le mettre sur…</button>`}<button class="btn sec full" data-close>Plus tard</button></div>`;$('#sheet').classList.add('open');render()},900)};
+setTimeout(()=>{$('#box').innerHTML=`<div class="grab"></div><div class="czrev"><div class="czrevp">${it.deco?`<span style="font-size:84px">${czDecoIcon(it).replace('width:44px;height:28px','width:120px;height:70px')}</span>`:skPrev(it)}</div><small class="czrar" style="background:${R_[1]}">${R_[0]}</small><h2>${it.n}</h2><p>${dup?'Tu l\'avais déjà : +10 🪙 rendues.':it.deco?'Nouvelle décoration pour ton appli ! 🎨':'Nouveau skin ! Mets-le sur un des Cops 🎉'}</p></div><div class="acts">${dup?'':it.deco?`<button class="btn full" data-czdec="${it.i}">🎨 L'activer maintenant</button>`:`<button class="btn full" data-czsk="${it.i}">🐾 Le mettre sur…</button>`}<button class="btn sec full" data-close>Plus tard</button></div>`;$('#sheet').classList.add('open');render()},900)};
 const czSkinSheet=i=>{const it=czSkin(i);if(!it)return;const m=czMine();$('#box').innerHTML=`<div class="grab"></div><h2 style="font-size:24px;margin-bottom:4px;text-transform:none">${it.n}</h2><p class="lead" style="margin:0 0 14px">Sur qui tu le mets ? Tu le verras sur la page Home.</p><div class="czpick">${PETS.map(p=>{const q={...czEqOf(m,p.k),[it.sl]:i},has=czEqOf(m,p.k)[it.sl]===i;return`<button data-czon="${p.k}" data-czi="${i}"><span class="czsk ${czLeg(q)?'leg':''}"><img src="${p.img}">${skSvg(p.k,q)}</span><b>${p.n}</b>${has?'<small>✓ le porte (toucher pour enlever)</small>':''}</button>`}).join('')}</div><div class="acts"><button class="btn sec full" data-close>Fermer</button></div>`;$('#sheet').classList.add('open')};
 const czEquip=(pet,i)=>{const m=czMine(),it=czSkin(i);if(!it)return;m.eq=m.eq||{};const q=czEqOf(m,pet);q[it.sl]=q[it.sl]===i?'':i;m.eq[pet]=q;czSave();closeSheet();render();toast(czPet(pet).n,q[it.sl]?it.n+' mis ! Regarde sur Home 🏠':'Skin enlevé')};
 
 const czFull=()=>{const m=czMine(),s=czSeason(),S=CZS[s],own=CZST.filter(x=>m.stk[x.i]).length,list=CZST.filter(x=>!x.s||x.s===s||m.stk[x.i]);
 return`<div class="czhead"><h1 class="big">Les Cops</h1><p class="czsubt">🎮 La salle de jeux ${S.e}</p><div class="czcoins">🪙 <b>${m.coins}</b></div></div>
 <div class="czgames">${CZGM.map(G=>`<button class="czgc" data-czplay="${G.g}">${czHeadHTML(G.k,78)}<b>${G.n}</b><small>Record : ${m.best[G.g]||0}</small><span class="czpl">▶ Jouer</span></button>`).join('')}</div>
-<div class="panel czgach"><div id="czball" class="czball"><i></i><i></i><em>?</em></div><div><h3>Boule surprise</h3><p>Gagne des 🪙 en jouant, puis ouvre une boule pour gagner un <b>skin</b> (commun, rare, épique ou légendaire) à mettre sur un des Cops. En ce moment : skins ${S.n} ${S.e} !</p><button class="btn" data-czgacha ${m.coins<CZCOST?'disabled':''}>🎁 Ouvrir · ${CZCOST} 🪙</button></div></div>
+<div class="panel czgach"><div id="czball" class="czball"><i></i><i></i><em>?</em></div><div><h3>Boule surprise</h3><p>Gagne des 🪙 en jouant, puis ouvre une boule : tu gagnes un <b>skin</b> pour les Cops ou une <b>décoration</b> pour ton appli (commun, rare, épique ou légendaire). En ce moment : skins ${S.n} ${S.e} !</p><button class="btn" data-czgacha ${m.coins<CZCOST?'disabled':''}>🎁 Ouvrir · ${CZCOST} 🪙</button></div></div>
 <h2 class="h2">Mes skins <small>${own} / ${CZST.length}</small></h2><p class="czsubt" style="margin:-6px 0 10px;font-weight:500;font-size:13.5px">Touche un skin pour le mettre sur un animal.</p>
 <div class="czalb">${list.map(x=>{const R_=CZRA[x.r];return m.stk[x.i]?`<button class="czst ok" data-czsk="${x.i}" style="--rc:${R_[1]}">${skPrev(x)}<small>${x.n}</small><em>${R_[0]}</em></button>`:`<div class="czst" style="--rc:${R_[1]}"><span>?</span><em>${x.s?CZS[x.s].n:R_[0]}</em></div>`}).join('')}</div>
-<details class="panel czhow"><summary>Les chances</summary>${Object.values(CZRA).map(([n,c,pc])=>`<div class="czch"><i style="background:${c}"></i>${n}<b>${pc} %</b></div>`).join('')}<p>Les skins de saison ne sortent que pendant leur saison. Un doublon te rend 10 🪙.</p></details>`};
+<h2 class="h2">Mes décorations <small>${CZD.filter(x=>m.stk[x.i]).length} / ${CZD.length}</small></h2><p class="czsubt" style="margin:-6px 0 10px;font-weight:500;font-size:13.5px">Elles décorent toute ton appli (toi seule les vois). Touche pour activer ou désactiver.</p><div class="czdec">${CZD.filter(x=>!x.s||x.s===s||m.stk[x.i]).map(x=>{const R_=CZRA[x.r],on=m.dec&&m.dec[x.k]===x.i;return m.stk[x.i]?`<button class="czdc ok ${on?'on':''}" data-czdec="${x.i}" style="--rc:${R_[1]}"><span>${czDecoIcon(x)}</span><small>${x.n}</small><em>${R_[0]}</em></button>`:`<div class="czdc" style="--rc:${R_[1]}"><span style="color:#ffffff40;font-weight:800">?</span><em>${x.s?CZS[x.s].n:R_[0]}</em></div>`}).join('')}</div><details class="panel czhow"><summary>Les chances</summary>${Object.values(CZRA).map(([n,c,pc])=>`<div class="czch"><i style="background:${c}"></i>${n}<b>${pc} %</b></div>`).join('')}<p>Chaque boule donne un skin (7 chances sur 10) ou une décoration d'appli (3 chances sur 10). Les objets de saison ne sortent que pendant leur saison. Un doublon te rend 10 🪙.</p></details>`};
 const czSimple=()=>`<h1 class="big">Les Cops</h1><div class="czg">${PETS.map(p=>`<div class="czc"><img src="${p.img}" alt="${p.n}"><b>${p.n}</b></div>`).join('')}</div>`;
 V.cops=()=>me==='fiona'?czFull():czSimple();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-czplay],[data-czgo],[data-czq],[data-czgacha],[data-czsk],[data-czon]');if(!b||b.disabled)return;const D=b.dataset;
-if(D.czplay)czOpenGame(D.czplay);else if(D.czgo!=null)czStart();else if(D.czq!=null)czClose();else if(D.czgacha!=null)czGacha();else if(D.czon)czEquip(D.czon,D.czi);else if(D.czsk)czSkinSheet(D.czsk)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-czplay],[data-czgo],[data-czq],[data-czgacha],[data-czsk],[data-czon],[data-czdec]');if(!b||b.disabled)return;const D=b.dataset;
+if(D.czdec){closeSheet();czDecoToggle(D.czdec);return}if(D.czplay)czOpenGame(D.czplay);else if(D.czgo!=null)czStart();else if(D.czq!=null)czClose();else if(D.czgacha!=null)czGacha();else if(D.czon)czEquip(D.czon,D.czi);else if(D.czsk)czSkinSheet(D.czsk)});
 
-const verTag=()=>{const v=APPVER;if(!/^\d{14}$/.test(v))return'<p class="appver">Version aperçu</p>';return`<p class="appver">Version du ${v.slice(6,8)}/${v.slice(4,6)}/${v.slice(0,4)} à ${v.slice(8,10)} h ${v.slice(10,12)}</p>`};
+const verTxt=()=>{const v=APPVER;return/^\d{14}$/.test(v)?`Version du ${v.slice(6,8)}/${v.slice(4,6)}/${v.slice(0,4)} à ${v.slice(8,10)} h ${v.slice(10,12)}`:'Version aperçu'};const verTag=()=>tab==='home'?'':`<p class="appver">${verTxt()}</p>`;
 const render=()=>{if(!me)return;tabbar();
-const l=$('#live');l.className='live'+(live?' on':'');const on_=onlineList();l.querySelector('span').textContent=local?'Aperçu':live?`${on_.length} en direct`:'Connexion…';const ii=l.querySelector('i');if(ii)ii.textContent=live?on_.length:'';l.title=live?on_.length+' en direct':'';$('#meAv').style.background=P[me].c;$('#meAv').textContent=P[me].e;
-$('#view').innerHTML=V[tab]()+verTag()};
+const l=$('#live');l.className='live'+(live?' on':'');const on_=onlineList();l.querySelector('span').textContent=local?'Aperçu':live?'en direct':'Connexion…';const ii=l.querySelector('i');if(ii)ii.textContent=live?on_.length:'';l.title=live?on_.length+' en direct':'';$('#meAv').style.background=P[me].c;$('#meAv').textContent=P[me].e;
+$('#view').innerHTML=V[tab]()+verTag();try{czDecoApply()}catch(e){}};
 
 /* ---------- tâche detail ---------- */
 const objItems=m=>{const mine=canTake(m),L=[{k:'t',label:(m.type==='chasse'?'<b>Étape 1 :</b> ':'')+esc(shown(m))}];
@@ -1261,7 +1289,7 @@ let mv=0,wv=0,seenW=null;
 /* ---------- présence : qui est en direct ---------- */
 let PRES={},wasAll=false;
 const onlineList=()=>{const now=Date.now(),l=Object.keys(P).filter(k=>PRES[k]&&now-PRES[k]<70000);if(me&&P[me]&&!document.hidden&&!l.includes(me))l.push(me);return l};
-const presUI=()=>{const l=$('#live');if(!l||!live||local)return;const on_=onlineList();l.querySelector('span').textContent=`${on_.length} en direct`;const ii=l.querySelector('i');if(ii)ii.textContent=on_.length;l.title=on_.length+' en direct';
+const presUI=()=>{const l=$('#live');if(!l||!live||local)return;const on_=onlineList();l.querySelector('span').textContent='en direct';const ii=l.querySelector('i');if(ii)ii.textContent=on_.length;l.title=on_.length+' en direct';
 const all=on_.length===Object.keys(P).length;if(all&&!wasAll)toast('🎉 3 en direct !','Vous êtes toutes les trois connectées');wasAll=all};
 const beat=async(gone)=>{if(!db||!me||!P[me]||!KEY)return;try{await db.doc('presence/'+me).set(await E({id:me,ts:gone?0:Date.now()}))}catch(e){}};
 setInterval(()=>{if(!document.hidden)beat()},25000);setInterval(presUI,10000);
