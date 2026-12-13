@@ -184,6 +184,7 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .czrevp{width:170px;height:130px;margin:0 auto;display:grid;place-items:center;animation:czpop .6s cubic-bezier(.2,1.6,.4,1)}.czrevp .skp{width:100%}
 .czg .czsk.big{margin-top:14px}
 .volrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;background:var(--s2);border-radius:14px}.volrow input{flex:1;accent-color:#ff4f86;height:28px}.volrow b{min-width:44px;text-align:right;font-size:13px}
+.appver{text-align:center;color:var(--dim);font-size:11.5px;opacity:.7;margin:26px 0 6px}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -803,7 +804,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213161604';
+const APPVER='20261213162612';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!((typeof GAME!=='undefined'&&GAME)||$('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -1131,9 +1132,10 @@ V.cops=()=>me==='fiona'?czFull():czSimple();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-czplay],[data-czgo],[data-czq],[data-czgacha],[data-czsk],[data-czon]');if(!b||b.disabled)return;const D=b.dataset;
 if(D.czplay)czOpenGame(D.czplay);else if(D.czgo!=null)czStart();else if(D.czq!=null)czClose();else if(D.czgacha!=null)czGacha();else if(D.czon)czEquip(D.czon,D.czi);else if(D.czsk)czSkinSheet(D.czsk)});
 
+const verTag=()=>{const v=APPVER;if(!/^\d{14}$/.test(v))return'<p class="appver">Version aperçu</p>';return`<p class="appver">Version du ${v.slice(6,8)}/${v.slice(4,6)}/${v.slice(0,4)} à ${v.slice(8,10)} h ${v.slice(10,12)}</p>`};
 const render=()=>{if(!me)return;tabbar();
 const l=$('#live');l.className='live'+(live?' on':'');const on_=onlineList();l.querySelector('span').textContent=local?'Aperçu':live?`${on_.length} en direct`:'Connexion…';const ii=l.querySelector('i');if(ii)ii.textContent=live?on_.length:'';l.title=live?on_.length+' en direct':'';$('#meAv').style.background=P[me].c;$('#meAv').textContent=P[me].e;
-$('#view').innerHTML=V[tab]()};
+$('#view').innerHTML=V[tab]()+verTag()};
 
 /* ---------- tâche detail ---------- */
 const objItems=m=>{const mine=canTake(m),L=[{k:'t',label:(m.type==='chasse'?'<b>Étape 1 :</b> ':'')+esc(shown(m))}];
