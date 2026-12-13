@@ -108,6 +108,18 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .h2{justify-content:center!important;gap:10px;flex-wrap:wrap;text-align:center}
 .land .t{text-align:center}.land .bt,.tags{justify-content:center}
 .fname{display:flex;width:fit-content;margin-left:auto;margin-right:auto}
+.tb .in{display:grid!important;grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr)!important;max-width:none!important;gap:0!important;margin:0 auto;align-items:end}
+.tb .tbL,.tb .tbR{display:flex;align-items:flex-end;gap:18px;min-width:0}.tb .tbL{justify-content:flex-end;padding-right:14px}.tb .tbR{justify-content:flex-start;padding-left:14px}
+.tb .in button{min-height:48px!important;font-size:10.5px!important;min-width:0!important;padding:0 1px!important;gap:2px!important;flex:none;white-space:nowrap}
+.tb .in button svg{width:21px!important;height:21px!important}
+.tb .plus{width:44px!important;height:44px!important;border-radius:14px!important}
+.tb .in>button{width:50px!important;min-width:0!important;padding:0!important;margin:0!important}
+.tb{padding-left:0!important;padding-right:0!important}
+@media(max-width:420px){.hd{padding-left:12px!important;padding-right:12px!important}.hd .in{gap:8px!important}.hd .brand{font-size:14px!important}.hd .clk{font-size:17px!important;padding:3px 6px!important}.live span{font-size:11px}}
+.czg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.czc{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:18px 10px}
+.czc img{width:100%;max-width:150px;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #ffffff2a}
+.czc b{font-size:20px}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -661,7 +673,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213123224';
+const APPVER='20261213133543';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -720,9 +732,9 @@ const claim=k=>{if(fs){pinGate(k);return}me=k;try{localStorage.setItem('mycasa_m
 db.doc('members/'+myId).set({id:myId,who:k,ts:Date.now()}).then(()=>{me=k;lockGate()}).catch(()=>gate('Accès refusé. Il faut être invitée avec le droit de modifier.',''))};
 
 /* ---------- views ---------- */
-const TABS=[['home','Accueil','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['missions','Tâches','<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/>'],['new','',''],['events','Événements','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/>'],['mur','Le mur','<path d="M4 5h16v11H9l-5 4z"/>'],['maison','Maison','<path d="M7 3h10v18l-5-3-5 3z"/>']];
+const TABS=[['home','Home','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['missions','Tâches','<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/>'],['cops','Les Cops','<circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 11c-3 0-6 4.5-6 7 0 1.6 1.3 2.5 3 2.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.7 0 3-.9 3-2.5 0-2.5-3-7-6-7z"/>'],['new','',''],['events','Fêtes','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/>'],['mur','Le mur','<path d="M4 5h16v11H9l-5 4z"/>'],['maison','Maison','<path d="M7 3h10v18l-5-3-5 3z"/>']];
 const tabbar=()=>{const todo=missions.filter(isTodo).length;const u=me?unread():0,nb=$('#nb');if(nb){nb.textContent=u>9?'9+':u;nb.classList.toggle('hidden',!u)}
-$('#tb').innerHTML=TABS.map(([k,n,p])=>k==='new'?`<button data-tab="new" aria-label="Créer une tâche"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${n}${k==='missions'&&todo?`<span class="badge">${todo}</span>`:''}</button>`).join('')};
+{const _f=([k,n,p])=>k==='new'?`<button data-tab="new" aria-label="Créer une tâche"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${n}${k==='missions'&&todo?`<span class="badge">${todo}</span>`:''}</button>`,_h=TABS.map(_f);$('#tb').innerHTML='<div class="tbL">'+_h.slice(0,3).join('')+'</div>'+_h[3]+'<div class="tbR">'+_h.slice(4).join('')+'</div>'}};
 
 const row=m=>{const s=ST[m.status]||ST.open,f=P[m.from]||P.fiona,d=doer(m),dir=(m.from===me?'Envoyée par toi':'De '+f.n)+(m.status==='accepted'&&d?' · prise par '+(d===me?'toi':P[d].n):isAll(m)?' · pour tout le monde':(isSolo(m)?' · tâche perso 🔒':' · pour '+(P[m.to]?.n||'')))+(m.status==='open'&&m.pref?' · idéalement pour '+nmP(m.pref):'');
 return`<button class="mc ${closed(m)?'done':''}" data-open="${m.id}"><span class="th">${art(m.cat,1)}<em style="color:#fff">${ico[m.cat]||''}</em></span><span class="tx">${m.type&&m.type!=='classique'?`<span class="tp2">${TYPES[m.type]?.[0]||''}</span>`:''}<b>${esc(shown(m))}</b><small>${closed(m)?endLine(m):dir+(m.place?' · '+esc(m.place):'')}</small>${closed(m)?`<small>${dir}</small>`:''}</span><span class="rt"><span class="pill" style="background:${s[1]}22;color:${s[1]}">${s[0]}</span><span class="hh">+${m.rew||1} ♥</span></span></button>`};
@@ -794,7 +806,7 @@ ${C.type==='soir'?'':`<div class="f"><span class="l">Temps limite</span><div cla
 <div class="f"><label for="cH">Objectif caché</label><input id="cH" maxlength="60" placeholder="Révélé seulement quand elle accepte" value="${esc(C.hidden)}"></div></div>`:''}
 <button class="btn" style="width:100%" data-create>${C.solo?'Créer ma tâche perso 🔒':'Envoyer à tout le monde'}</button>`};
 
-V.events=()=>`<div class="hello">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><h1 class="big">Événements</h1>${fetesHtml()}`;
+V.events=()=>`<div class="hello">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><h1 class="big">Fêtes</h1>${fetesHtml()}`;
 V.mur=()=>{const L=wall.slice().sort((a,b)=>b.ts-a.ts);
 return`<h1 class="big">Le mur</h1><p class="lead" style="margin-top:6px">Petits mots, rappels et mercis entre vous trois.</p>
 <form id="wallF" class="panel" style="margin-bottom:16px"><textarea id="wallI" rows="3" maxlength="300" placeholder="Écris un mot à la maison…"></textarea><button class="btn" style="width:100%;margin-top:10px">Publier</button></form>
@@ -831,6 +843,8 @@ ${all?'<div class="stamp">✓ Contrat validé par toutes</div>':''}<p style="col
 <button class="btn sec" style="width:100%;margin-top:14px" data-lockapp>Se déconnecter</button>
 <button class="btn sec" style="width:100%;margin-top:8px" data-switch>Changer de personne sur ce téléphone</button></div>`};
 
+/* ---------- LES COPS (simple) ---------- */
+V.cops=()=>`<h1 class="big">Les Cops</h1><div class="czg">${PETS.map(p=>`<div class="czc"><img src="${p.img}" alt="${p.n}"><b>${p.n}</b></div>`).join('')}</div>`;
 const render=()=>{if(!me)return;tabbar();
 const l=$('#live');l.className='live'+(live?' on':'');const on_=onlineList();l.querySelector('span').textContent=local?'Aperçu':live?`${on_.length} en direct`:'Connexion…';const ii=l.querySelector('i');if(ii)ii.textContent=live?on_.length:'';l.title=live?on_.length+' en direct':'';$('#meAv').style.background=P[me].c;$('#meAv').textContent=P[me].e;
 $('#view').innerHTML=V[tab]()};
