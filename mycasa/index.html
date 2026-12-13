@@ -379,6 +379,9 @@ const myActive=m=>m.status==='accepted'&&doer(m)===me;
 const isTodo=m=>(canTake(m)&&(m.from!==me||!isAll(m)))||myActive(m);
 const nm=k=>P[k]?P[k].n+' '+P[k].e:'';
 const prefs=x=>String(x||'').split(',').filter(k=>P[k]);const nmP=x=>{const l=prefs(x);return l.length===Object.keys(P).length?'tout le monde':l.map(nm).join(' et ')};const hasPref=(x,k)=>prefs(x).includes(k);
+const nT=m=>(m.type==='mystere'?'TÂCHE MYSTÈRE ❓':String(m.title||'Ta tâche').toUpperCase());
+const nHearts=m=>'+'+'❤️'.repeat(Math.min(m.rew||1,5))+' de récompense';
+const nNew=m=>[nHearts(m),m.note||'',m.place?'⌖ '+m.place:'',m.deadline?'⏱ Avant '+new Date(m.deadline).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'','De '+nm(m.from||me)+(m.pref?' · idéalement pour '+nmP(m.pref):'')].filter(Boolean).join('\n');
 const shown=m=>m.type==='mystere'&&m.status==='open'&&m.from!==me?'Tâche mystère ❓':m.title;
 const RULES=['On se répartit les tâches de l\'appart équitablement.','Les animaux sont nourris matin et soir, la litière est faite chaque jour.','Une tâche acceptée est une tâche faite, ou on prévient.','On se parle avec respect, même quand on est fatiguées.','Chaque semaine, un moment en famille.'];
 const INV=()=>'Coucou ! Je t\'invite dans My Casa, Ta Casa 🏠, notre app de tâches privée entre nous trois. Ouvre ce lien dans Safari : '+APPURL+' puis touche Partager → « Sur l\'écran d\'accueil ». Je te donne le code familial de vive voix 🔒';
@@ -500,7 +503,7 @@ let on=true;try{on=localStorage.getItem('mycasa_amb')!=='0'}catch(e){}
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],mf=m=>440*Math.pow(2,(m-69)/12);
 const SC={maj:[0,2,4,7,9],min:[0,3,5,7,10],mix:[0,2,4,5,7,9,10],hm:[0,1,4,5,7,8,11],lyd:[0,2,4,6,7,9,11],dor:[0,2,3,5,7,9,10]};
 const TH_={
-noel:{bpm:80,root:72,sc:'maj',v:'bell',bed:'wind',bv:.05,ex:'sleigh',dens:.55,pad:1},
+noel:{bpm:76,root:72,sc:'maj',v:'bell',bed:'wind',bv:.025,ex:'sleigh',dens:.55,pad:0,tunes:1},
 an:{bpm:96,root:74,sc:'lyd',v:'bell',bed:null,ex:'spark',dens:.6,pad:1},
 hiver:{bpm:66,root:69,sc:'min',v:'bell',bed:'wind',bv:.07,ex:null,dens:.35,pad:1},
 printemps:{bpm:84,root:67,sc:'maj',v:'harp',bed:null,ex:'birds',dens:.5,pad:1},
@@ -512,6 +515,8 @@ fr:{bpm:100,root:72,sc:'maj',v:'bell',bed:null,ex:'spark',dens:.55,pad:1},
 pt:{bpm:96,root:64,sc:'hm',v:'guitar',bed:'waves',bv:.05,ex:null,dens:.55,pad:0},
 fiesta:{bpm:108,root:67,sc:'mix',v:'guitar',bed:null,ex:'spark',dens:.65,pad:0},
 calme:{bpm:64,root:65,sc:'maj',v:'piano',bed:null,ex:null,dens:.3,pad:1}};
+const TUNES=[{u:1,n:[[7,3],[9,1],[7,2],[4,6],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[11,6],[12,4],[12,2],[7,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[9,4],[9,2],[12,3],[11,1],[9,2],[7,3],[9,1],[7,2],[4,6],[14,4],[14,2],[17,3],[14,1],[11,2],[12,6],[16,6],[12,3],[7,1],[4,2],[7,3],[5,1],[2,2],[0,12]]},
+{u:.7,n:[[4,2],[4,2],[4,4],[4,2],[4,2],[4,4],[4,2],[7,2],[0,3],[2,1],[4,8],[5,2],[5,2],[5,3],[5,1],[5,2],[4,2],[4,2],[4,1],[4,1],[4,2],[2,2],[2,2],[4,2],[2,4],[7,4],[4,2],[4,2],[4,4],[4,2],[4,2],[4,4],[4,2],[7,2],[0,3],[2,1],[4,8],[5,2],[5,2],[5,3],[5,1],[5,2],[4,2],[4,2],[4,1],[4,1],[7,2],[7,2],[5,2],[2,2],[0,8]]}];let tuneI=0,noteI=0;
 const MAP={noel:'noel',imaculada:'noel',restauracao:'noel',an:'an',carnaval:'fiesta',valentin:'love',meres:'love',paques:'printemps',travail:'printemps',ascension:'calme',pentecote:'calme',corpus:'calme',avril:'pt',portugal:'pt',republica:'pt',santos:'pt',saojoao:'fiesta',juillet:'fr',victoire:'fr',armistice:'calme',assomption:'calme',halloween:'halloween',toussaint:'automne'};
 let NB=null;const noiseBuf=()=>{if(NB)return NB;NB=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=NB.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=(b+0.02*w)/1.02;d[i]=b*3.5}return NB};
 const init=()=>{if(ctx)return;ctx=new AC();try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
@@ -543,12 +548,13 @@ s.connect(f);f.connect(g);out(g,.2);s.start();bedNodes.push(s,g)};
 const tick=()=>{if(!ctx||!cur)return;const T=TH_[cur],spb=60/T.bpm/2,sc=SC[T.sc];
 while(nextT<ctx.currentTime+.6){const t=nextT;
 if(T.pad&&t>=padT){const roots=[0,5,7,3].map(x=>sc[x%sc.length]);const r=T.root-12+roots[chord%4];pad([mf(r),mf(r+(T.sc==='min'||T.sc==='dor'||T.sc==='hm'?3:4)),mf(r+7)],t,spb*16);padT=t+spb*16;chord++}
-if(Math.random()<T.dens&&step%1===0){const deg=Math.floor(R(0,sc.length*2)),m=T.root+sc[deg%sc.length]+12*Math.floor(deg/sc.length)-(T.v==='eerie'?12:0);V[T.v](mf(m),t+R(0,.02),R(.5,.9))}
-if(T.ex&&step%16===0&&Math.random()<.45)EX[T.ex](t+R(0,spb*4));
+if(T.tunes){const tu=TUNES[tuneI%TUNES.length];if(t>=(T._nt||0)){if(noteI>=tu.n.length){noteI=0;tuneI++;T._nt=t+spb*16}else{const[o,d]=tu.n[noteI];V.bell(mf(T.root+o),t,.55);if(d>=4)V.bell(mf(T.root+o-12),t+.01,.18);T._nt=t+d*spb*tu.u;noteI++}}}
+else if(Math.random()<T.dens&&step%1===0){const deg=Math.floor(R(0,sc.length*2)),m=T.root+sc[deg%sc.length]+12*Math.floor(deg/sc.length)-(T.v==='eerie'?12:0);V[T.v](mf(m),t+R(0,.02),R(.5,.9))}
+if(T.ex&&step%16===0&&Math.random()<.2)EX[T.ex](t+R(0,spb*4));
 nextT+=spb;step++}};
 const fade=(to,s)=>{if(!master)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(to,t+s)};
-const apply=()=>{if(!ctx||!want)return;if(cur===want)return;const go=()=>{cur=want;const T=TH_[cur];step=0;padT=0;nextT=ctx.currentTime+.1;bed(T.bed,T.bv||0);if(on)fade(.3,2.5)};if(cur){fade(0,1);setTimeout(go,1100)}else go()};
-const start=()=>{if(!on)return;init();if(ctx.state==='suspended')ctx.resume();if(!started){started=true;timer=setInterval(tick,200)}apply();fade(.3,2.5)};
+const apply=()=>{if(!ctx||!want)return;if(cur===want)return;const go=()=>{cur=want;const T=TH_[cur];step=0;padT=0;T._nt=0;noteI=0;nextT=ctx.currentTime+.1;bed(T.bed,T.bv||0);if(on)fade(.16,2.5)};if(cur){fade(0,1);setTimeout(go,1100)}else go()};
+const start=()=>{if(!on)return;init();if(ctx.state==='suspended')ctx.resume();if(!started){started=true;timer=setInterval(tick,200)}apply();fade(.16,2.5)};
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
 const first=()=>{if(on)start()};['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,first,{passive:true}));
 return{theme(sid,hid){want=(hid&&MAP[hid])||sid;if(ctx&&on)apply()},
@@ -561,7 +567,7 @@ const PETS=[
 {k:'paco',n:'Paco',who:'Chihuahua crème et blanc',img:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCACAAIADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAABQYDBAcCAQAI/8QANRAAAgEDAwIEBAUDBAMAAAAAAQIDAAQRBSExEkEGE1FhIjJxkQcUI4GhwdHhFUJSsUNy8P/EABkBAAMBAQEAAAAAAAAAAAAAAAIDBAEABf/EACERAAMBAQACAQUBAAAAAAAAAAABAhEDEiExBBMyQVFx/9oADAMBAAIRAxEAPwBxL1wzBqqXEuGCjvXcJOcdzXh11x4epPHVp29Qsd6IJGCuHBHvUM9owGQNvWjVpgVzaKJaueuvJVZSRUOaIDCyHroPVYPX3XiuOLqvXsjnp2qmktTq2RWBL0Dry9eE75YegFeJrYAAZnKnbLEbUTkgR1yyg7VE+n2xQ9casX34oXiHS9PLW/WTJ6duCRx/P+amOrNFkQKR9TxUcdqCuFGFHAHFQz2+OOeKRT/g+YX7ClnqhuD0TAdXqO9TyEEZFKxnFvMm+GDUwwy+ZGD60UV+hXXnntAa6c/nQo9BRaNf01Y8etBrjBu45F37GjrkJao+MZ5BoGtodH4ouW0wePpfBIGDnhh2NSsfKPV80Z2I7ilw3DRttkqTV+3vOpQGOzDH+KJpoxxpZvLZJB1RnIO9CJ4SjEYq6JmVincEfY19IhZ8EbkV09P6LriCm2rgtVy6gKHiqbIc09PSdrGfK29XIDnFUghFXbP51B71jZsrS2WCRb9s1UjnLZLHfGP2q1LA79SjuCftQ1kMWcg4GB9anum2W8oSQQhnG44A5qN3DYqmshUZzuarTTMrjfG/NNmG0a0Qa2BHJGTyTRnTZQYF33xQPxC48uIqcn1qXRrrKBSd6UljMtainZ3heZcnOO1NpcT6f8IAYetKenWDF1dGyPamqO3eG2LHJXuBRt5QMfAJeYAkHAFd6Y3nXLQE56hkf3qC7Vesldx7VNpUAuJ1ZHIZDkOOVP09KdWNDfgYNPs2c/GMtG2Dnkg/2/rRttPHUzdO3RkVDZyL8LSALIBjI4Pt9KvPdZTpQfBxip/SJ6pv4Bl7YJIVCkZ4zUMeiI2O5NErePql33BFMtlpwCI2OR9qby2xHRqRJl8PlAWIIB42qiunSRzg4XAP71ptxbBosY7UtyW+JHBHBresuTuVKgbDCCjdQ3OQSB96FX9g0kWApLfMQPU/4piWIq+RuKjnZlQqoxnk8fzS17HKsYiXcEluw6uR6UKnZpJ1yCcGmPXbaVssrj/1XJ/mlu3iea7EURBPDMTT5/EfL1E+p2pntSwHA7VRsY2jGTmm25W2srDpcmRyMdK0InhLRZQBc770jAXRDpRkjOWt2+qEg0zw3kbwYnhcbbnFQaPkIMnG3OaKHokGCw+uM0LBFx4Y5bj9D4gTwdjRuy0mBAJh1iQd8Eb/AFG1dxWUIk6/NLHPAGBV2RkigJCnfuXP9aLfRlVvpHHWSwBIHbiiFupIUkZoOJUWQYGF42ovZEdAbqBJpfyY/gI2UQaRQCNjimy2ChMDFKMD+XKrN96P2t0pTKmq+DS9EnZNl2UqoPV8tA9QjHn5XAB3opO46cnjc0CmuBcTAJjIxn2ou7M4z+z0Qg4NV7u2LqcZzV0uqAAtvVWaV8jC/Dn05qfR4JltIp0ZGJ6uMLSxqGiCG464iV33PymnG7lETCVMDOzLntVeTypgQds+nFF/gyawD2FhFFCAI1GN8tvmhmqkI7BlwB7UffT5l3WSQIf+LAf0oHr8KxRP5jnYZJc5rlLYNUC9ItpJo1kubplX/gpxR6BYB8K8DuzUk2tx5IwoZpD77Uz2UGIPNmf4sZJJ2UUGaG/QQd4YXBV1/Yk1BJeieQKCfLXnG+TS5qmoHzP0l/T9Tyalt7tRa4Oz8s2eTQtGyM9nF+ZYsuAgOBnvRFLhLQhX2PqazXxP44tdDiSD9R3KZSKIZLY7+w96T4fxOuZJwZtPZI8/MXDEZ77UyPp7pakDfSJ9Nn6MNwkkI6T77Vzp9+4uhF68VnvhTxRa3iho5MFtyhOcU2aawlvlmGVVSNx/99KzHL9meKaHLUJzHZyPn5VJpZ0y6xAZHOCck/emmW3M1kwG4ZSP4pDnkFgksM27LuB3FN6rWhfDGmixqeuRREv1BMEbscZr7S/GmnTzfllv7J5h/wCPzRk/esQ/ErWLm881Y2ZYo8AqpwTvWXM0LpEY2AnbPUOndSD6+hGDn60/n9L5TrYHTuofjh+0NUnhlh82AjobYg8qaAx33SWRv9v/AFSV4Du9Rl8OW5nkkng6BlnOW2yN/XbFMHUskDkHdT+9TVPjWFE40NlpfAQ5yWUjjtSb4xuHWGVkLLz2zRDTLh4UKBgyHcqaC+L9Riis5FeRY2kHShYZGe1N5on6LAJaMAwLUWvdWBiESdT5I+FTyff2pYErKMV3Crzt0KwUcsx4A9TUqK2tDQ8uaJsj4lG++QPaqcVwY5o43RmQnB2zjPBolbxRx2ISIlhjJbPJrvSo447sCcBid+gYyvvRMEz/APE/R5bSGC5jRmWZWBbkqQQcfSs1s5Lvz2ETnMqeWcMD1A9t/wDvtX6a8QabDq+kyWuSADlH7qexrONJ8K3yaj+XFshPUeqUDC49as49lM4yXpw868iz4H067a6h67d/iPK8E7envmtx0u2tNLRP9TuEiYDaIncfWlzw1Yw6bG9xjLRIQpA9OTSTrXi+Wz8QWVtMFkF8rOZOv4g3bb07UrPuVuD8xeOm2t4w0qIhIncxDYydJCj96tatZ6drunhraSNbgj9OTb4vY+tfnuz/ABAe01bSbZ2iFjdR5kkl2GdxgHjtx71rn4YyJcNd+RJ59iZA0eBhUJG4HtxTfFtY0KpKPcszLXPCMj/nLW/jdZYnYhh83STkH6D1rOLvw/p1nclWmmvJ2OVjjwA5zwSAP5r9k+JLGGQx3CgecnwnK8rSrNoekRzNdxWsMVxvkhQGz9e9b5uHhux0WtC34Z0p7PwjFFdRolwSZGC9s8L9AMChwgeKZ0B4PT/NM89xm3fGyE+u9DI5bZi0b4Dk7n3qanr0bJQbCjPSRj+KVPH1r52kGbtG2WPYj0NOM7mFtgWHY8g0L1Ro5LaSOQDpdSDkZ/jv9K3neMzrGoWTEDXogZwFHy5496+yc0R0xQ0oyO9TSx9II6Xp87wBASvue1FrfQba3XzFUtON/MbmiFmESJR/SiKOWT4ePQjam4JdMWpXaPORv6VbsbuN48rgScOPSrF/ZiU5xg9sUMEbW0nxoSnsKxHMYrS3YWbAAYYbYO5rCvFeiT6NrTywxQMcko/SOoA9s9xvW52MiNb9tht64rK/HU8JvpGaUhAcDAz68D0qvj6J7Yi6d+eDxJ0LHFC7KAy/Lk/2rffwxm8qxVVkODuVGTv9fWsLi1aJpVTyJOkZ+MNgn69q038Pbu5XHlW8rQdmYftnNUMXpuMzrLCo6GwV6cs2/wBqTteLKhVGBfBU/wB6tyapcSp0RQlSP93JqkLOeVg0vwgcetTdGg+aKNnaSTsEkz0Dn6UbOm2zIFeCMDGM7ZqWziWLYZzVtXRTghD7EUlLfka69i9eWMcKELuPekPxWfLhfBwcbVpOrdJQ9O1ZV4xlKh8namRKTBqmCxKM0U0ucBxQJ1I7VNZymOQVLKKqZpWnfqqMnajsMSrHkMc/ekTTtXEcY3ximDStTNwwXIJPAzvVCn0TNsNmLrODgj2rhrQOdlFWIycDOKsxqPTnisUA+YOGlKV5Iz2BxUU/hq3nGJYIZFxwy5o2FINTB8LjnFOlYKqmxSt/AmnCYSR2NuHBznppkt9GSCIBufQbAUQhlwv7YFdmTqUn3xTV7AKMEvQOnpAxttUpVX33FQSDEh9zXSvjmgaTC0seVgZXGRUNx0lMOuPQ1IHJG3NULmQFWIxtyKFoJMFai7ISrHOKzTxyAY3I71o2oP1KQckDgnke1Zl4zm2cGhXpjfk//9k='},
 {k:'bebe',n:'Bébé',who:'La chatte de Mag',img:'data:image/jpeg;base64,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'}];
 const petHead=(p,s=44)=>`<span class="pet" style="width:${s}px;height:${s}px"><img src="${p.img}" alt="${p.n}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"></span>`;
-const petsStrip=()=>`<h2 class="h2">La team de la casa 🐾</h2><div class="pets">${PETS.map(p=>`<button class="petb" data-pet="${p.k}">${petHead(p,58)}<b>${p.n}</b><small>${p.who}</small></button>`).join('')}</div><p class="lead" style="margin-top:6px">Touche un animal pour lui créer une tâche.</p>`;
+const petsStrip=()=>`<h2 class="h2">La team de la casa 🐾</h2><div class="pets">${PETS.map(p=>`<div class="petb">${petHead(p,58)}<b>${p.n}</b></div>`).join('')}</div>`;
 const setTheme=()=>{const h=location.hash.startsWith('#theme-')?location.hash.slice(7):null,now=new Date();
 const HS={an:'hiver',carnaval:'hiver',valentin:'hiver',paques:'printemps',avril:'printemps',travail:'printemps',victoire:'printemps',meres:'printemps',ascension:'printemps',pentecote:'printemps',corpus:'ete',portugal:'ete',santos:'ete',saojoao:'ete',juillet:'ete',assomption:'ete',republica:'automne',halloween:'automne',toussaint:'automne',armistice:'automne',restauracao:'hiver',imaculada:'hiver',noel:'hiver'};const sid=h&&SEASON[h]?h:h&&TH[h]?HS[h]:season(now),S=SEASON[sid],hid=h&&TH[h]?h:(h&&SEASON[h]?null:dateTheme(now)),H=hid?TH[hid]:null;
 const key=sid+'|'+(hid||''),old=THEME&&THEME.key;
@@ -644,7 +650,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213100307';
+const APPVER='20261213103259';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -790,7 +796,7 @@ return`<h1 class="big">La maison</h1>
 <li><b>3 annulations en 7 jours</b> : 🟨 carton jaune.</li>
 <li><b>5 annulations en 7 jours</b> : 🟥 carton rouge.</li>
 <li>En cas de carton, <b>la sanction se décide à trois</b> : on en parle ensemble et on se met d'accord (ex : faire la vaisselle toute une semaine).</li></ul>
-<p style="color:var(--dim);font-size:13px;margin:0 0 12px">Ex : Mag annule 3 tâches entre lundi et jeudi. À la 3e, elle perd 1 ♥ et reçoit un carton jaune. Vous en parlez toutes les trois pour choisir la sanction.</p>
+<p style="color:var(--dim);font-size:13px;margin:0 0 12px">Ex : Telle personne annule 3 tâches entre lundi et jeudi. À la 3e, elle perd 1 ♥ et reçoit un carton jaune. Vous en parlez toutes les trois pour choisir la sanction.</p>
 <div style="display:grid;gap:8px">${Object.keys(P).map(k=>{const c=card7(sc[k].w);return`<div class="mem">${av(k)}<b>${P[k].n}</b><span class="s" style="color:${c[2]}">${c[0]} ${c[1]} · ${sc[k].w} cette semaine</span></div>`}).join('')}</div></div>
 <h2 class="h2">Contrat de la maison</h2><p class="lead">Entre Fiona, Nan et Mag, pour l'appartement, les animaux et la famille.</p>
 ${c.rules.map((r,i)=>`<div class="rule"><b>${i+1}</b><span>${esc(r)}</span><button class="x" data-rr="${i}" aria-label="Retirer la règle">×</button></div>`).join('')}
@@ -861,16 +867,16 @@ if(D.cmin!=null){readC();C.mins=D.cmin;render()}
 if(D.cadv!=null){readC();C.adv=!C.adv;render()}
 if(D.create!=null){readC();if(!C.t){toast('Il manque l\'objectif','Écris ce qu\'il faut faire');$('#cT').focus();return}
 const m={id:uid(),from:me,to:C.solo?me:'all',pref:C.solo?'':C.pref,cat:C.cat,type:C.type,title:C.t,note:C.d,place:C.place,rew:C.rew,obj2:C.obj2,obj3:C.type==='chasse'?C.obj3:'',hidden:C.hidden,status:'open',ts:Date.now()};if(C.type==='soir'){const d=new Date();d.setHours(23,59,0,0);m.deadline=d.getTime()}else if(C.mins)m.deadline=Date.now()+(+C.mins)*6e4;
-W.mission(m);if(!C.solo)push(others(),'📬 Nouvelle tâche de '+nm(me)+(m.pref&&!(prefs(m.pref).length===1&&hasPref(m.pref,me))?' · idéalement pour '+nmP(m.pref):''));toast(C.solo?'Tâche perso créée':'Tâche envoyée',(C.solo?'Rien que pour toi 🔒':'À tout le monde')+' · +'+C.rew+' ♥');const wasSolo=C.solo;resetC();tab='missions';mf=wasSolo?'moi':'env';render();scrollTo(0,0)}
+W.mission(m);if(!C.solo)pushCard(others(),nNew(m),'📬 NOUVELLE TÂCHE · '+nT(m),m,'NOUVELLE TÂCHE');toast(C.solo?'Tâche perso créée':'Tâche envoyée',(C.solo?'Rien que pour toi 🔒':'À tout le monde')+' · +'+C.rew+' ♥');const wasSolo=C.solo;resetC();tab='missions';mf=wasSolo?'moi':'env';render();scrollTo(0,0)}
 if(D.open)openSheet(D.open);
 if(D.close!=null)closeSheet();
-if(D.accept!=null){const m=missions.find(x=>x.id===openId);W.mission({...m,status:'accepted',accTs:Date.now(),by:me});push([m.from],'🤝 '+nm(me)+' a pris ta tâche');passed(0,'C\'est<br>parti !','Tâche acceptée');toast('Tâche acceptée','Bonne chance !');if(local)detail()}
-if(D.finish!=null){const m=missions.find(x=>x.id===openId);W.mission({...m,status:'done',doneTs:Date.now(),by:m.by||me});(isSolo(m)||push(others(),'✅ '+nm(me)+' a terminé une tâche'));passed(m.rew||1);closeSheet()}
+if(D.accept!=null){const m=missions.find(x=>x.id===openId);W.mission({...m,status:'accepted',accTs:Date.now(),by:me});pushCard([m.from],nm(me)+' a pris ta tâche 💪\n'+nHearts(m),'🤝 TÂCHE ACCEPTÉE · '+nT(m),m,'TÂCHE ACCEPTÉE');passed(0,'C\'est<br>parti !','Tâche acceptée');toast('Tâche acceptée','Bonne chance !');if(local)detail()}
+if(D.finish!=null){const m=missions.find(x=>x.id===openId);W.mission({...m,status:'done',doneTs:Date.now(),by:m.by||me});(isSolo(m)||pushCard(others(),nm(me)+' a terminé la tâche 🎉\n'+nHearts(m),'✅ TÂCHE TERMINÉE · '+nT(m),m,'TÂCHE TERMINÉE'));passed(m.rew||1);closeSheet()}
 if(D.cantopen!=null){const n=weekCancels(me)+1,warn=n>FREE?`<p style="margin:0 0 8px;color:#ff6b6b;font-weight:600">⚠️ Ce sera ta ${n}e annulation en 7 jours : tu vas perdre 1 ♥${n>=5?' et prendre un 🟥 carton rouge':n>=3?' et prendre un 🟨 carton jaune':''}. La sanction se décidera à trois.</p>`:n===FREE?'<p style="margin:0 0 8px;color:#ff9f0a;font-weight:600">⚠️ Ce sera ta 2e annulation en 7 jours. À la prochaine, tu perdras des cœurs.</p>':'';$('#cantBox').innerHTML=warn+'<input id="why" maxlength="80" placeholder="Pourquoi ? (facultatif) Ex : je suis malade"><button class="btn sec" style="width:100%;margin-top:8px" data-cant>🤒 Confirmer : je ne peux pas</button>';$('#why').focus()}
 if(D.cant!=null){const m=missions.find(x=>x.id===openId),why=($('#why')?.value||'').trim();let n;
 if(isAll(m)){const cants={...cantsOf(m),[me]:{ts:Date.now(),why}},others=Object.keys(P).filter(k=>k!==m.from),all=others.every(k=>cants[k]);n={...m,cants,status:all?'cant':'open',by:null};if(all)n.cantTs=Date.now();delete n.accTs}
 else n={...m,status:'cant',cantTs:Date.now(),why};
-W.mission(n);push([m.from],'🤒 '+nm(me)+' ne peut pas faire une tâche');toast('🤒 C\'est noté','Les autres sont prévenues. Repose-toi !');closeSheet()}
+W.mission(n);pushCard([m.from],nm(me)+' ne peut pas la faire'+(typeof why!=='undefined'&&why?' · « '+why+' »':'')+'\nLa tâche reste disponible pour les autres.','🤒 TÂCHE IMPOSSIBLE · '+nT(m),m,'TÂCHE IMPOSSIBLE');toast('🤒 C\'est noté','Les autres sont prévenues. Repose-toi !');closeSheet()}
 if(D.delm!=null){W.delMission(openId);closeSheet()}
 if(D.copy!=null)navigator.clipboard?.writeText($('#box').dataset.msg).then(()=>toast('Copié','Colle-le dans Messages'),()=>toast('Copie impossible','Sélectionne le texte à la main'));
 if(D.rr!=null){const c=structuredClone(contract||{rules:RULES,signed:{}});c.rules.splice(+D.rr,1);c.signed={};W.contract(c)}
@@ -880,7 +886,7 @@ if(D.lockapp!=null)bye();
 if(D.pinok!=null){pinSubmit();return}
 if(D.ambsnd!=null){const o=SND.toggle();toast(o?'🎵 Ambiance activée':'🔇 Ambiance coupée',o?'La musique suit la saison et les fêtes':'Tu peux la remettre ici quand tu veux');openMenu();return}
 if(D.ftest&&me==='fiona'){if(!TOPIC){toast('Pas encore prêt','Réessaie dans un instant');return}const to=D.ftest==='all'?['maman','tata','fiona']:D.ftest==='both'?['maman','tata']:[D.ftest];
-Promise.all(to.map(k=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+k,title:'My Casa, Ta Casa 🏠',message:'📬 Nouvelle tâche de Fiona 🎀',click:APPURL,tags:['house']})}))).then(()=>toast('🧪 Alerte test envoyée',(to.length===3?'Nan, Mag et toi':to.map(k=>P[k].n).join(' et '))+(to.length>1?' doivent':' doit')+' la recevoir dans quelques secondes'),()=>toast('Envoi impossible','Vérifie Internet'));return}
+pushCard(to,'+❤️ de récompense\nAvant 21 h stp\nDe Fiona 🎀\n(🧪 test, aucune tâche créée)','📬 NOUVELLE TÂCHE · SORTIR LES POUBELLES',{...SAMPLES[0],from:'fiona',status:'open'},'NOUVELLE TÂCHE',true);toast('🧪 Alerte test envoyée',(to.length===3?'Nan, Mag et toi':to.map(k=>P[k].n).join(' et '))+(to.length>1?' doivent':' doit')+' la recevoir dans quelques secondes');return}
 if(D.testyes!=null){closeSheet();setupMark('alertes',true);toast('🎉 Bravo','Tes alertes marchent');return}
 if(D.testno!=null){closeSheet();setupMark('alertesKO',true);toast('Pas grave','Vérifie ntfy, ou demande de l\'aide à Fiona');return}
 if(D.backroles!=null){PINST=null;try{localStorage.removeItem('mycasa_me');localStorage.removeItem('mycasa_pinok')}catch(x){}me=null;gate('Qui es-tu ? Choisis ton prénom sur ce téléphone.',roleList(Object.keys(P)));return}
@@ -897,7 +903,7 @@ if(D.chk){const m=missions.find(x=>x.id===openId);if(!m)return;
 if(canTake(m)){toast('Accepte d\'abord la tâche','Touche « Accepter la tâche » pour pouvoir cocher');return}
 if(!myActive(m)){toast('Pas ta tâche','Seule celle qui a accepté la tâche peut cocher');return}
 const checks={...(m.checks||{}),[D.chk]:!(m.checks||{})[D.chk]},keys=objItems(m).filter(o=>!o.hid).map(o=>o.k);
-if(keys.every(k=>checks[k])){W.mission({...m,checks,status:'done',doneTs:Date.now(),by:m.by||me});(isSolo(m)||push(others(),'✅ '+nm(me)+' a terminé une tâche'));passed(m.rew||1);closeSheet()}
+if(keys.every(k=>checks[k])){W.mission({...m,checks,status:'done',doneTs:Date.now(),by:m.by||me});(isSolo(m)||pushCard(others(),nm(me)+' a terminé la tâche 🎉\n'+nHearts(m),'✅ TÂCHE TERMINÉE · '+nT(m),m,'TÂCHE TERMINÉE'));passed(m.rew||1);closeSheet()}
 else{W.mission({...m,checks});if(local||!db){openId=m.id}setTimeout(detail,50)}}
 if(D.setup!=null){gate('Première installation : choisis le code familial. Il chiffre tout. Donne-le aux deux autres de vive voix, jamais par écrit.',lkForm(1)+'<button class="btn sec" style="width:100%;margin-top:4px" data-back>Retour</button>')}
 if(D.back!=null)lockGate();
@@ -1001,7 +1007,46 @@ service cloud.firestore {
     }
   }
 }`;
-const push=(to,msg)=>{if(!TOPIC)return;to.filter(k=>k!==me&&P[k]).forEach(k=>{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+k,title:'My Casa, Ta Casa 🏠',message:msg,click:APPURL,tags:['house']})}).catch(()=>{})})};
+const push=(to,msg,ttl)=>{if(!TOPIC)return;to.filter(k=>k!==me&&P[k]).forEach(k=>{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+k,title:ttl||'My Casa, Ta Casa 🏠',message:msg,click:APPURL,tags:['house']})}).catch(()=>{})})};
+/* ---------- image de la carte pour les notifications ---------- */
+const cardBlob=(m,tag)=>new Promise(res=>{try{
+const W=1200,S=3,cv=document.createElement('canvas'),x=cv.getContext('2d');
+const FH="'Avenir Next Condensed','Arial Narrow','Roboto Condensed',Impact,sans-serif",FB="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+const note=m.note||'',H=note?400:340;cv.width=W;cv.height=H;
+const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+x.fillStyle='#0b0b12';x.fillRect(0,0,W,H);
+x.fillStyle='#fff';rr(0,0,W,H,18);x.fill();
+const p=18,mw=84*S,top=p,bh=H-2*p;
+// carte (plan)
+x.save();rr(p,top,mw,bh,9);x.clip();x.fillStyle='#d6dce8';x.fillRect(p,top,mw,bh);x.strokeStyle='#f4f6fb';x.lineWidth=10;
+for(let i=-1;i<8;i++){x.beginPath();x.moveTo(p+i*60+20,top);x.lineTo(p+i*60+20,top+bh);x.stroke();x.beginPath();x.moveTo(p,top+i*60+30);x.lineTo(p+mw,top+i*60+30);x.stroke()}
+x.restore();
+// épingle
+const cx=p+mw/2,cy=top+bh/2-10;x.save();x.translate(cx,cy);x.rotate(-Math.PI/4);x.fillStyle='#2e2d45';x.strokeStyle='#fff';x.lineWidth=12;
+x.beginPath();const r=66;x.moveTo(-r,r);x.lineTo(-r,0);x.arc(0,0,r,Math.PI,0);x.arc(0,0,r,0,Math.PI/2);x.lineTo(-r,r);x.closePath();x.stroke();x.fill();x.restore();
+x.save();x.translate(cx,cy);x.strokeStyle='#ffb3cf';x.lineWidth=7;x.lineJoin='round';x.lineCap='round';x.beginPath();
+if(m.cat==='animaux'){x.arc(0,10,16,0,6.3);x.moveTo(-26,-14);x.arc(-26,-14,8,0,6.3);x.moveTo(26,-14);x.arc(26,-14,8,0,6.3);x.moveTo(-9,-30);x.arc(-9,-30,8,0,6.3);x.moveTo(9,-30);x.arc(9,-30,8,0,6.3)}
+else if(m.cat==='bienetre'){x.moveTo(0,28);x.bezierCurveTo(-40,0,-30,-34,0,-14);x.bezierCurveTo(30,-34,40,0,0,28)}
+else{x.moveTo(-30,0);x.lineTo(0,-28);x.lineTo(30,0);x.moveTo(-22,-6);x.lineTo(-22,28);x.lineTo(22,28);x.lineTo(22,-6);x.moveTo(-7,28);x.lineTo(-7,10);x.lineTo(7,10);x.lineTo(7,28)}
+x.stroke();x.restore();
+// panneau
+const bx=p+mw,bw=W-p-bx;x.fillStyle='#2e2d45';x.fillRect(bx,top,bw,bh);x.fillStyle='#ff5fa2';x.fillRect(bx,top,bw,9);
+// étiquette
+const tg=tag||'NOUVELLE TÂCHE';x.font=`700 ${11*S}px ${FH}`;const tw=x.measureText(tg).width+48;x.fillRect(bx+bw-tw,top,tw,52);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(tg,bx+bw-tw+24,top+28);
+// initiale
+const f=P[m.from]||P.fiona,ix=bx+42,iy=top+96;x.fillStyle=f.c;rr(ix,iy,90,90,9);x.fill();x.font=`${48}px ${FB}`;x.textAlign='center';x.fillText(f.e||f.n[0],ix+45,iy+48);x.textAlign='left';
+// titre
+let t=(m.type==='mystere'&&m.status==='open'?'Tâche mystère ❓':(m.title||'Ta tâche')).toUpperCase(),fs=64;x.fillStyle='#fff';
+do{x.font=`800 ${fs}px ${FH}`;fs-=2}while(x.measureText(t).width>bw-200&&fs>34);
+x.shadowColor='#0008';x.shadowBlur=6;x.fillText(t,ix+120,iy+48);x.shadowBlur=0;
+// récompense
+let y=iy+150;x.font=`700 ${42}px ${FB}`;x.fillStyle='#ff5fa2';const hs='+'+'♥'.repeat(Math.min(m.rew||1,5));x.fillText(hs,ix,y);const hw=x.measureText(hs+' ').width;x.fillStyle='#fff';x.font=`500 ${42}px ${FB}`;x.fillText('de récompense',ix+hw,y);
+if(note){y+=64;x.font=`500 ${40}px ${FB}`;let n=note;while(x.measureText(n).width>bw-90&&n.length>4)n=n.slice(0,-2);if(n!==note)n=n.slice(0,-1)+'…';x.fillText(n,ix,y)}
+cv.toBlob(b=>res(b),'image/jpeg',.88)}catch(e){res(null)}});
+const pushCard=(to,msg,ttl,m,tag,self)=>{if(!TOPIC)return;const ks=to.filter(k=>(self||k!==me)&&P[k]);if(!ks.length)return;
+cardBlob(m,tag).then(b=>{ks.forEach(k=>{const send=()=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+k,title:ttl,message:msg,click:APPURL,tags:['house']})}).catch(()=>{});
+if(!b){send();return}const q=new URLSearchParams({filename:'tache.jpg',title:ttl,message:msg,click:APPURL,tags:'house'});
+fetch('https://ntfy.sh/'+encodeURIComponent(TOPIC+'-'+k)+'?'+q.toString(),{method:'PUT',body:b}).then(r=>{if(!r.ok)send()},send)})})};
 const others=()=>Object.keys(P).filter(k=>k!==me);
 try{me=localStorage.getItem('mycasa_me')}catch(e){}
 (async()=>{const C0=window.MYCASA_CONFIG;
