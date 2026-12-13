@@ -731,7 +731,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213135817';
+const APPVER='20261213141219';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -920,10 +920,10 @@ const czWho=k=>CZW[k]||{f:0,dog:0,mat:'CASA-000'};
 const czHold=()=>cz.v==='ticket'&&!(czMine().tix[czDs(Date.now())]||{}).s;
 
 /* besoins (vrais soins) */
-const CZN={repas:{n:'Repas',e:'🍗',h:12,v:'a nourri'},eau:{n:'Eau fraîche',e:'💧',h:24,v:'a changé l\'eau de'},litiere:{n:'Litière',e:'🧹',h:24,v:'a fait la litière de'},promenade:{n:'Promenade',e:'🦮',h:8,v:'a promené'},calin:{n:'Câlin',e:'🤗',h:8,v:'a fait un câlin à'},jeu:{n:'Jeu',e:'🧶',h:24,v:'a joué avec'}};
-const czNeeds=pet=>czWho(pet).dog?['repas','eau','promenade','calin','jeu']:['repas','eau','litiere','calin','jeu'];
+const CZN={croq:{n:'Croquettes',sub:'remplir le distributeur',e:'🥣',h:72,v:'a rempli les croquettes de'},eau:{n:'Fontaine à eau',sub:'nettoyer et remplir',e:'💧',h:72,v:'a rempli la fontaine de'},litiere:{n:'Litière',sub:'à changer tous les mois, voire plus tôt',e:'🧹',h:720,v:'a changé la litière de'},promenade:{n:'Promenade',e:'🦮',h:8,v:'a promené'},gamelle:{n:'Gamelle rangée',sub:'après la promenade du soir (vers 20 h)',e:'🌙',at:20,v:'a rangé la gamelle de'},calin:{n:'Câlin',e:'🤗',h:8,v:'a fait un câlin à'},jeu:{n:'Jeu',e:'🧶',h:24,v:'a joué avec'}};
+const czNeeds=pet=>czWho(pet).dog?['promenade','gamelle','croq','eau','calin','jeu']:['litiere','croq','eau','calin','jeu'];
 const czLast=(pet,n)=>{let r=null;czDocs().forEach(d=>(d.log||[]).forEach(l=>{if(l.p===pet&&l.n===n&&(!r||l.t>r.t))r={...l,who:d.id}}));return r};
-const czStar=(pet,n)=>{const l=czLast(pet,n),ratio=l?(Date.now()-l.t)/(CZN[n].h*36e5):1.2;return ratio<1?0:Math.min(5,Math.floor((ratio-1)*2)+1)};
+const czStar=(pet,n)=>{const l=czLast(pet,n),N=CZN[n];if(N.at!=null){const now=Date.now(),due=czDay(now).getTime()+N.at*36e5+30*6e4;if(now<due||(l&&l.t>=czDay(now).getTime()+(N.at-3)*36e5))return 0;return Math.min(5,Math.floor((now-due)/36e5)+1)}const ratio=l?(Date.now()-l.t)/(N.h*36e5):0;return ratio<1?0:Math.min(5,Math.floor((ratio-1)*2)+1)};
 const czStars=pet=>Math.max(0,...czNeeds(pet).map(n=>czStar(pet,n)));
 const czAgo=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'à l\'instant';if(m<60)return'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return'il y a '+h+' h';const d=Math.floor(h/24);return'il y a '+d+' jour'+(d>1?'s':'')};
 const czStarsH=n=>`<span class="czst">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}">★</i>`).join('')}</span>`;
@@ -956,11 +956,11 @@ return{o,done:o.every(x=>x.v>=x.g)}};
 /* insignes */
 const CZB=[
 ['premier','🚓','Premier rapport','Faire ton premier rapport de soin',m=>m.log.length>0||Object.keys(m.cnt).length>0],
-['repas10','🍗','Cantine de la casa','Servir 10 repas',m=>(m.nc.repas||0)>=10],
-['repas50','👩‍🍳','Cheffe cuistot','Servir 50 repas',m=>(m.nc.repas||0)>=50],
+['repas10','🥣','Cantine de la casa','Remplir 10 fois les croquettes',m=>(m.nc.croq||0)>=10],
+['repas50','🌙','Couvre-feu','Ranger 30 fois la gamelle du soir',m=>(m.nc.gamelle||0)>=30],
 ['promenade10','🦮','Ronde à pied','10 promenades',m=>(m.nc.promenade||0)>=10],
 ['promenade50','🏃‍♀️','Marathon','50 promenades',m=>(m.nc.promenade||0)>=50],
-['litiere10','🧹','Brigade propreté','10 litières',m=>(m.nc.litiere||0)>=10],
+['litiere10','🧹','Brigade propreté','Changer 6 fois la litière',m=>(m.nc.litiere||0)>=6],
 ['eau10','💧','Source fraîche','Changer l\'eau 10 fois',m=>(m.nc.eau||0)>=10],
 ['calin25','🤗','Brigade des câlins','25 câlins',m=>(m.nc.calin||0)>=25],
 ['jeu20','🧶','Animatrice','20 parties de jeu',m=>(m.nc.jeu||0)>=20],
@@ -1023,12 +1023,12 @@ ${fete||prime?`<div class="czfete">${fete?'🎉 Jour de fête : rapports ×2':''
 ${PETS.map(p=>{const s=czStars(p.k),w=czWho(p.k),rk=czRank(czPetPts(p.k),w.f),op=cz.open===p.k;
 return`<div class="czfile ${s>=3?'hot':''}"><button class="czfh" data-czopen="${p.k}">${czMug(p.k,74)}<div class="czfi"><small>${w.mat} · ${rk.n}</small><b>${p.n}</b>${s?`<span class="czw">${czStarsH(s)} ${s>=3?'RECHERCHÉ'+(w.f?'E':''):'à surveiller'}</span>`:'<span class="czok">✅ En règle</span>'}</div><i class="czchev">${op?'▲':'▼'}</i></button>
 ${op?`<div class="czneeds">${czNeeds(p.k).map(n=>{const N=CZN[n],l=czLast(p.k,n),st=czStar(p.k,n),fresh=l&&now-l.t<30*6e4,mine_=l&&l.who===me&&now-l.t<10*6e4;
-return`<div class="czn2 ${st?'late':''}"><span class="cze">${N.e}</span><div><b>${N.n}</b><small>${l?czAgo(l.t)+' · '+(l.who===me?'toi':P[l.who]?.n||'?'):'pas encore de rapport'}${st?' · <em>en retard</em>':''}</small></div>
+return`<div class="czn2 ${st?'late':''}"><span class="cze">${N.e}</span><div><b>${N.n}</b><small>${N.sub?N.sub+'<br>':''}${l?czAgo(l.t)+' · '+(l.who===me?'toi':P[l.who]?.n||'?'):'pas encore de rapport'}${st?' · <em>en retard</em>':''}</small></div>
 ${fresh?(mine_?`<button class="btn sm sec" data-czundo="${p.k}|${n}">Annuler</button>`:'<span class="czdone">✓ Fait</span>'):`<button class="btn sm" data-czlog="${p.k}|${n}">C'est fait</button>`}</div>`}).join('')}</div>`:''}</div>`}).join('')}
 <h2 class="h2">Ton grade</h2><div class="panel">${(()=>{const pts=m.pts||0,r=czRank(pts),pc=r.nx?Math.min(100,(pts-CZRK[r.lvl][0])/(r.nx[0]-CZRK[r.lvl][0])*100):100;return`<div class="cztop">🎖️ ${av(me,40)}<div><small>${r.n}</small><b>${pts} points</b></div><span>${(m.wk||{})[wk]||0} pts cette semaine</span></div><div class="czbar"><i style="width:${pc}%;background:#facc15"></i></div><p class="czsub">${r.nx?`Encore <b>${r.nx[0]-pts} points</b> pour devenir ${r.nx[1]}.`:'Grade maximum : Commissaire ! 🏆'}</p>`})()}</div>
 <details class="panel czhow"><summary>Comment ça marche ?</summary>
-<h4>Les rapports</h4><p>Ouvre la fiche d'un des Cops, puis touche « C'est fait » quand tu as vraiment donné le repas, l'eau, fait la litière ou la promenade, un câlin ou un jeu. Chaque rapport rapporte <b>10 points</b>. Tu t'es trompée ? « Annuler » reste possible 10 minutes.</p>
-<h4>Les avis de recherche ⭐</h4><p>Chaque soin a un rythme (repas toutes les 12 h, promenade toutes les 8 h, litière chaque jour…). S'il est dépassé, les étoiles montent, comme dans GTA. À 3 étoiles, la fiche passe en rouge. Régler un soin en retard, c'est une <b>arrestation</b> : +5 points bonus.</p>
+<h4>Les rapports</h4><p>Ouvre la fiche d'un des Cops, puis touche « C'est fait » quand tu as vraiment fait la promenade, rangé la gamelle du soir, fait la litière, rempli les croquettes ou la fontaine, fait un câlin ou un jeu. Chaque rapport rapporte <b>10 points</b>. Tu t'es trompée ? « Annuler » reste possible 10 minutes.</p>
+<h4>Les avis de recherche ⭐</h4><p>Chaque soin a un rythme : promenade toutes les 8 h, gamelle des chiens rangée chaque soir vers 20 h, litière tous les mois (voire plus tôt), croquettes et fontaine à vérifier tous les 3 jours (ils mangent et boivent à volonté). S'il est dépassé, les étoiles montent, comme dans GTA. À 3 étoiles, la fiche passe en rouge. Régler un soin en retard, c'est une <b>arrestation</b> : +5 points bonus.</p>
 <h4>Le ticket du jour 🎟️</h4><p>Un ticket à gratter par jour : des points, un jackpot, un petit défi avec les Cops, un indice pour l'opération, ou une prime qui double tes points.</p>
 <h4>L'opération de la saison 📁</h4><p>À chaque saison (Noël, hiver, printemps, été, automne, Halloween), une nouvelle affaire s'ouvre toute seule avec 3 objectifs. Affaire classée = un insigne en or.</p></details>`};
 
