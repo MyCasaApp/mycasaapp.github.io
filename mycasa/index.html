@@ -538,7 +538,9 @@ const av=(k,sz)=>{const p=P[k]||{n:'?',c:'#888'};return`<span class="av" style="
 /* ---------- gate ---------- */
 setTheme();addEventListener('hashchange',()=>{setTheme();render()});
 const gate=(txt,body)=>{$('#gate').classList.remove('hidden');$('#app').classList.add('hidden');$('#gateTxt').textContent=txt;$('#gateBody').innerHTML=body||''};
-let welcomed=false;const enter=()=>{$('#gate').classList.add('hidden');$('#app').classList.remove('hidden');render();if(!welcomed&&me){welcomed=true;const d=document.createElement('div');d.className='bye';d.innerHTML=`<div><div style="font-size:64px;line-height:1">${P[me].e}</div><h2>Hey ${P[me].n} !</h2><p>Bienvenue à la casa 🏠</p></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}};
+let LOGIN=null;const loginAlert=()=>{if(!LOGIN||!me||me==='fiona'||!P[me])return;const k=LOGIN;LOGIN=null;if(k==='faceid'){let t=0;try{t=+localStorage.getItem('mycasa_lastopen')||0;localStorage.setItem('mycasa_lastopen',Date.now())}catch(e){}if(Date.now()-t<3600000)return}
+try{push(['fiona'],k==='code'?`🔓 ${P[me].n} ${P[me].e} vient de se connecter à My Casa 🎉`:`🙂 ${P[me].n} ${P[me].e} vient d'ouvrir My Casa avec Face ID`)}catch(e){}};
+let welcomed=false;const enter=()=>{$('#gate').classList.add('hidden');$('#app').classList.remove('hidden');render();setTimeout(loginAlert,800);if(!welcomed&&me){welcomed=true;const d=document.createElement('div');d.className='bye';d.innerHTML=`<div><div style="font-size:64px;line-height:1">${P[me].e}</div><h2>Hey ${P[me].n} !</h2><p>Bienvenue à la casa 🏠</p></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}};
 const claimed=()=>Object.values(members).map(m=>m.who);
 const decide=()=>{
 if(local){if(me)enter();else gate('Aperçu sur ce téléphone. Choisis qui tu es.',roleList(Object.keys(P)));return}
@@ -566,7 +568,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Les fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213074434';
+const APPVER='20261213082205';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -769,9 +771,9 @@ if(D.rr!=null){const c=structuredClone(contract||{rules:RULES,signed:{}});c.rule
 if(b.hasAttribute('data-sign')){const c=structuredClone(contract||{rules:RULES,signed:{}});c.signed={...c.signed,[me]:Date.now()};W.contract(c)}
 if(D.dp)W.delPost(D.dp);
 if(D.lockapp!=null)bye();
-if(D.fid!=null){const er=$('#fidE');fidCheck().then(ok=>{if(!ok)throw 0;const n=FGATE;FGATE=null;n&&n()},()=>{if(er)er.textContent='Face ID n\'a pas marché. Réessaie, ou utilise le code familial.'});return}
+if(D.fid!=null){const er=$('#fidE');fidCheck().then(ok=>{if(!ok)throw 0;const n=FGATE;FGATE=null;LOGIN='faceid';n&&n()},()=>{if(er)er.textContent='Face ID n\'a pas marché. Réessaie, ou utilise le code familial.'});return}
 if(D.usecode!=null){FGATE=null;KEY=null;vDel();lock=null;location.reload();return}
-if(D.fidon!=null){const er=$('#fidE');const inGate=!$('#gate').classList.contains('hidden');fidEnable().then(()=>{toast('🙂 Face ID activé','Il sera demandé à chaque ouverture sur ce téléphone');inGate?afterUnlock():openMenu()},()=>{if(er)er.textContent='Face ID n\'a pas pu être activé. Vérifie que Face ID est réglé dans Réglages > Face ID et code.';else toast('Face ID pas activé','Vérifie Réglages > Face ID et code')});return}
+if(D.fidon!=null){const er=$('#fidE');const inGate=!$('#gate').classList.contains('hidden');fidEnable().then(()=>{(me&&me!=='fiona'&&P[me]&&push(['fiona'],`✅ ${P[me].n} ${P[me].e} a activé Face ID`));toast('🙂 Face ID activé','Il sera demandé à chaque ouverture sur ce téléphone');inGate?afterUnlock():openMenu()},()=>{if(er)er.textContent='Face ID n\'a pas pu être activé. Vérifie que Face ID est réglé dans Réglages > Face ID et code.';else toast('Face ID pas activé','Vérifie Réglages > Face ID et code')});return}
 if(D.fidlater!=null){try{localStorage.setItem('mycasa_faceid_no','1')}catch(x){}afterUnlock();return}
 if(D.fidoff!=null){try{localStorage.removeItem('mycasa_faceid')}catch(x){}toast('Face ID désactivé','L\'appli s\'ouvrira directement sur ce téléphone');openMenu();return}
 if(D.notifs!=null)openFeed();
@@ -806,7 +808,7 @@ bt.disabled=true;bt.textContent='Préparation…';ACCESS=await sha(pw);PENDING=p
 if(Date.now()<lockUntil){er.textContent='Trop d\'essais. Attends '+Math.ceil((lockUntil-Date.now())/1000)+' s.';return}
 bt.disabled=true;bt.textContent='Vérification…';
 try{ACCESS=await sha(pw);const q=await fs.collection('config').where('k','==',ACCESS).get();const docs={};q.docs.forEach(d=>docs[d.id]=d.data());lock=docs.lock;if(!lock)throw 0;
-KEY=await derive(pw,ub(lock.salt));await dec(lock.check);VIA_CODE=true;const st=docs.settings?await D(docs.settings):null;TOPIC=st?.topic||'';unlocked()}
+KEY=await derive(pw,ub(lock.salt));await dec(lock.check);VIA_CODE=true;LOGIN='code';const st=docs.settings?await D(docs.settings):null;TOPIC=st?.topic||'';unlocked()}
 catch(x){KEY=null;tries++;lockUntil=Date.now()+Math.min(60000,1500*2**tries);bt.disabled=false;bt.textContent='Déverrouiller';er.textContent='Code incorrect.'}return}
 if(e.target.id==='ruleF'){const v=$('#ruleI').value.trim();if(!v)return;const c=structuredClone(contract||{rules:RULES,signed:{}});c.rules.push(v);c.signed={};W.contract(c)}
 if(e.target.id==='wallF'){const v=$('#wallI').value.trim();if(!v)return;W.post({id:uid(),from:me,t:v,ts:Date.now()});push(others(),'💬 '+nm(me)+' a écrit sur Le mur')}});
