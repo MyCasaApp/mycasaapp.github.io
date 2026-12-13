@@ -815,7 +815,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213172722';
+const APPVER='20261213175800';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!((typeof GAME!=='undefined'&&GAME)||$('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -1061,7 +1061,7 @@ const CZST=SK;
 const CZW={c:65,r:25,e:7,l:3},CZWT=Object.values(CZW).reduce((a,b)=>a+b,0);
 const CZRA={c:['Commun','#a3a8c7',+(CZW.c/CZWT*100).toFixed(1)],r:['Rare','#4f8cff',+(CZW.r/CZWT*100).toFixed(1)],e:['Épique','#ec4899',+(CZW.e/CZWT*100).toFixed(1)],l:['Légendaire','#f59e0b',+(CZW.l/CZWT*100).toFixed(1)]};
 const czSkin=i=>SK.find(x=>x.i===i);const czEqOf=(m,k)=>{const q=m&&m.eq&&m.eq[k];return q&&typeof q==='object'?q:{}};const czLeg=q=>Object.values(q).some(i=>czSkin(i)?.r==='l');
-const czPetImg=(p,cls)=>{const m=(COPS.fiona||{}),q=me==='fiona'?czEqOf(m,p.k):{};return`<span class="czsk ${cls||''} ${czLeg(q)?'leg':''}"><img src="${p.img}" alt="${p.n}">${skSvg(p.k,q)}</span>`};
+const czPetImg=(p,cls)=>{const m=(COPS[me]||{}),q=czOk()?czEqOf(m,p.k):{};return`<span class="czsk ${cls||''} ${czLeg(q)?'leg':''}"><img src="${p.img}" alt="${p.n}">${skSvg(p.k,q)}</span>`};
 const CZCOST=30;
 
 /* ---------- les 4 mini-jeux ---------- */
@@ -1136,7 +1136,7 @@ const CZD=[
 const czDeco=i=>CZD.find(x=>x.i===i);
 const czDecoIcon=d=>d.k==='fx'?d.v[0]:`<span class="czsw" style="display:inline-block;background:linear-gradient(100deg,${({rose:'#ff8fc7,#c084fc',menthe:'#34d399,#22d3ee',ocean:'#38bdf8,#6366f1',galaxie:'#a855f7,#ec4899',lave:'#f97316,#dc2626',or:'#facc15,#f59e0b'})[d.v]})"></span>`;
 let czFxOn='';
-const czDecoApply=()=>{const m=me==='fiona'?(COPS.fiona||{}):{},dc=m.dec||{},col=dc.col&&czDeco(dc.col),fx=dc.fx&&czDeco(dc.fx);
+const czDecoApply=()=>{const m=czOk()?(COPS[me]||{}):{},dc=m.dec||{},col=dc.col&&czDeco(dc.col),fx=dc.fx&&czDeco(dc.fx);
 if(col)document.body.dataset.col=col.v;else delete document.body.dataset.col;
 const want=fx?fx.i:'';if(want===czFxOn)return;czFxOn=want;$('#czfx')?.remove();if(!fx)return;const L=document.createElement('div');L.id='czfx';
 L.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%97}%;font-size:${16+(i*7)%14}px;animation-duration:${9+(i*5)%9}s;animation-delay:-${(i*1.7)%12}s">${fx.v[i%fx.v.length]}</i>`).join('');document.body.appendChild(L)};
@@ -1156,7 +1156,8 @@ return`<div class="czhead"><h1 class="big">Les Cops</h1><p class="czsubt">🎮 L
 <div class="czalb">${list.map(x=>{const R_=CZRA[x.r];return m.stk[x.i]?`<button class="czst ok" data-czsk="${x.i}" style="--rc:${R_[1]}">${skPrev(x)}<small>${x.n}</small><em>${R_[0]}</em></button>`:`<div class="czst" style="--rc:${R_[1]}"><span>?</span><em>${x.s?CZS[x.s].n:R_[0]}</em></div>`}).join('')}</div>
 <h2 class="h2">Mes décorations <small>${CZD.filter(x=>m.stk[x.i]).length} / ${CZD.length}</small></h2><p class="czsubt" style="margin:-6px 0 10px;font-weight:500;font-size:13.5px">Elles décorent toute ton appli (toi seule les vois). Touche pour activer ou désactiver.</p><div class="czdec">${CZD.filter(x=>!x.s||x.s===s||m.stk[x.i]).map(x=>{const R_=CZRA[x.r],on=m.dec&&m.dec[x.k]===x.i;return m.stk[x.i]?`<button class="czdc ok ${on?'on':''}" data-czdec="${x.i}" style="--rc:${R_[1]}"><span>${czDecoIcon(x)}</span><small>${x.n}</small><em>${R_[0]}</em></button>`:`<div class="czdc" style="--rc:${R_[1]}"><span style="color:#ffffff40;font-weight:800">?</span><em>${x.s?CZS[x.s].n:R_[0]}</em></div>`}).join('')}</div><details class="panel czhow"><summary>Les chances</summary>${Object.values(CZRA).map(([n,c,pc])=>`<div class="czch"><i style="background:${c}"></i>${n}<b>${pc} %</b></div>`).join('')}<p>Chaque boule donne un skin (7 chances sur 10) ou une décoration d'appli (3 chances sur 10). Les objets de saison ne sortent que pendant leur saison. Un doublon te rend 10 🪙.</p></details>`};
 const czSimple=()=>`<h1 class="big">Les Cops</h1><div class="czg">${PETS.map(p=>`<div class="czc"><img src="${p.img}" alt="${p.n}"><b>${p.n}</b></div>`).join('')}</div>`;
-V.cops=()=>me==='fiona'?czFull():czSimple();
+const CZPLAY=['fiona','maman'];const czOk=()=>CZPLAY.includes(me);
+V.cops=()=>czOk()?czFull():czSimple();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-czplay],[data-czgo],[data-czq],[data-czgacha],[data-czsk],[data-czon],[data-czdec]');if(!b||b.disabled)return;const D=b.dataset;
 if(D.czdec){closeSheet();czDecoToggle(D.czdec);return}if(D.czplay)czOpenGame(D.czplay);else if(D.czgo!=null)czStart();else if(D.czq!=null)czClose();else if(D.czgacha!=null)czGacha();else if(D.czon)czEquip(D.czon,D.czi);else if(D.czsk)czSkinSheet(D.czsk)});
 
@@ -1309,7 +1310,7 @@ missions=list;if(document.activeElement?.tagName!=='INPUT')render();else tabbar(
 db.doc('contract/main').onSnapshot(s=>{if(!s.exists)return;const raw=s.data();D(raw).then(c=>{if(c){contract=c;if(!raw.enc)put('contract/main',{...c,id:'main'})}if(tab==='maison')render()})},()=>{});
 db.collection('setup').onSnapshot(s=>{Promise.all(s.docs.map(d=>D(d.data()))).then(arr=>{const o={};arr.forEach(x=>{if(x&&x.id)o[x.id]=x});SETUP=o;if(tab==='maison'&&!$('#sheet')?.classList.contains('open'))render();if(me&&isHome())setupMark('icone')})},()=>{});
 db.collection('wall').onSnapshot(s=>{const v=++wv,raw=s.docs.map(d=>d.data());Promise.all(raw.map(D)).then(arr=>{if(v!==wv)return;const nw=arr.filter(p=>p&&p.id);if(seenW&&me)nw.forEach(p=>{if(!seenW.has(p.id)&&p.from!==me)notify('💬 '+nm(p.from)+' sur Le mur',p.t,'mur')});if(!s.metadata?.fromCache||seenW)seenW=new Set(nw.map(p=>p.id));wall=nw;tabbar();if(tab==='mur'&&document.activeElement?.id!=='wallI')render();migrate(raw,'wall')})},()=>{});
-db.collection('cops').onSnapshot(s=>{Promise.all(s.docs.map(d=>D(d.data()))).then(arr=>{arr.forEach(x=>{if(x&&x.id&&P[x.id]&&!(x.id===me&&COPS[me]&&(COPS[me].t||0)>(x.t||0)))COPS[x.id]=x});if(tab==='cops'&&me==='fiona'&&!czHold()&&!$('#sheet')?.classList.contains('open'))render()})},()=>{});
+db.collection('cops').onSnapshot(s=>{Promise.all(s.docs.map(d=>D(d.data()))).then(arr=>{arr.forEach(x=>{if(x&&x.id&&P[x.id]&&!(x.id===me&&COPS[me]&&(COPS[me].t||0)>(x.t||0)))COPS[x.id]=x});if(tab==='cops'&&czOk()&&!czHold()&&!$('#sheet')?.classList.contains('open'))render()})},()=>{});
 };
 
 const clock=()=>{const d=new Date(),c=$('#clk');$('#ch').textContent=String(d.getHours()).padStart(2,'0');$('#cm').textContent=String(d.getMinutes()).padStart(2,'0');c.classList.toggle('off',d.getSeconds()%2===1);c.setAttribute('aria-label','Il est '+d.getHours()+' h '+d.getMinutes())};clock();setInterval(clock,1000);
