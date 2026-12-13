@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="My casa">
+<meta name="apple-mobile-web-app-title" content="My Casa, Ta Casa">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>My casa ta casa 🏠</title>
+<title>My Casa, Ta Casa 🏠</title>
 <meta name="claude:search" content="Une app privée de tâches du quotidien pour un foyer de trois personnes : on crée des quêtes pour l'appartement, les animaux et la famille, avec objectifs, lieu, chrono et récompense en cœurs, puis on les accepte et on les termine. Contrat de la maison à signer, mur de messages et classement. Données chiffrées par un code familial, écran de déverrouillage. Interface mobile sombre bleu nuit avec accents coucher de soleil, inspirée des cartes de tâche de jeux en monde ouvert.">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -57,7 +57,7 @@ body{background:radial-gradient(120% 50% at 50% 110%,#ff3d1a33,transparent 60%),
 <div class="art" id="gateArt"></div>
 <div class="card">
 <div class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Espace privé</div>
-<h1>My casa<br><span>ta casa</span></h1>
+<h1>My Casa,<br><span>Ta Casa</span></h1>
 <p id="gateTxt">Connexion à votre espace…</p>
 <div id="gateBody"><div class="spin"></div></div>
 </div>
@@ -92,7 +92,7 @@ main{max-width:620px;margin:auto;padding:18px}
 .empty{text-align:center;color:var(--dim);padding:28px 12px;font-size:15px}
 </style>
 <div id="app" class="hidden">
-<header class="hd"><div class="in"><div class="brand">My casa <b>ta casa</b></div><span class="clk" id="clk" aria-label="Heure"><span id="ch">--</span><b>:</b><span id="cm">--</span></span><div class="live" id="live"><i></i><span></span><button class="bell" data-notifs aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nb hidden" id="nb"></span></button><button class="av" id="meAv" data-menu aria-label="Mon compte" style="width:34px;height:34px;font-size:17px"></button></div></div></header>
+<header class="hd"><div class="in"><div class="brand">My Casa, <b>Ta Casa</b></div><span class="clk" id="clk" aria-label="Heure"><span id="ch">--</span><b>:</b><span id="cm">--</span></span><div class="live" id="live"><i></i><span></span><button class="bell" data-notifs aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nb hidden" id="nb"></span></button><button class="av" id="meAv" data-menu aria-label="Mon compte" style="width:34px;height:34px;font-size:17px"></button></div></div></header>
 <main id="view"></main>
 <nav class="tb" aria-label="Navigation"><div class="in" id="tb"></div></nav>
 </div>
@@ -323,7 +323,7 @@ const isTodo=m=>canTake(m)||myActive(m);
 const nm=k=>P[k]?P[k].n+' '+P[k].e:'';
 const shown=m=>m.type==='mystere'&&m.status==='open'&&m.from!==me?'Tâche mystère ❓':m.title;
 const RULES=['On se répartit les tâches de l\'appart équitablement.','Les animaux sont nourris matin et soir, la litière est faite chaque jour.','Une tâche acceptée est une tâche faite, ou on prévient.','On se parle avec respect, même quand on est fatiguées.','Chaque semaine, un moment en famille.'];
-const INV=()=>'Coucou ! Je t\'invite dans My casa ta casa 🏠, notre app de tâches privée entre nous trois. Ouvre ce lien dans Safari : '+APPURL+' puis touche Partager → « Sur l\'écran d\'accueil ». Je te donne le code familial de vive voix 🔒';
+const INV=()=>'Coucou ! Je t\'invite dans My Casa, Ta Casa 🏠, notre app de tâches privée entre nous trois. Ouvre ce lien dans Safari : '+APPURL+' puis touche Partager → « Sur l\'écran d\'accueil ». Je te donne le code familial de vive voix 🔒';
 const ST={open:['Nouvelle','#ff4f86'],accepted:['En cours','#ffc94d'],done:['✅ Terminée','#2fd27a'],cant:['🤒 Pas possible','#a3a8c7']};
 const closed=m=>m.status==='done'||m.status==='cant';
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
@@ -418,11 +418,12 @@ return`<div class="hello">${new Date().toLocaleDateString('fr-FR',{weekday:'long
 ${sent.length?`<h2 class="h2">Envoyées en cours <small>${sent.length}</small></h2>${sent.slice(0,3).map(row).join('')}`:''}
 <h2 class="h2">Aperçu d'une tâche <small>exemple</small></h2><p class="lead">Voilà ce que la personne reçoit sur son téléphone :</p>${gtaCard(SAMPLES[0],'NOUVELLE TÂCHE')}
 <h2 class="h2">Exemple d'idée</h2><div class="ideas" style="grid-template-columns:minmax(0,1fr)">${pop.map(([c,n])=>{const i=IDEAS[c][n];return`<div class="idea"><small>${CAT[c].n}</small><b>${esc(i[0])}</b><span class="d">${esc(i[1])}</span><span class="h">${'♥'.repeat(i[2])}</span><div class="bb"><button data-useidea="${c}:${n}:0">Utiliser</button><button data-useidea="${c}:${n}:1">Personnaliser</button></div></div>`}).join('')}</div>
-<h2 class="h2">Comment ça marche</h2><div class="steps">
-<div class="step"><b>1</b><div><strong>Crée la tâche</strong><p>Objectif, destination, chrono et récompense en cœurs.</p></div></div>
-<div class="step"><b>2</b><div><strong>Elle la reçoit en direct</strong><p>Une alerte s'affiche sur son téléphone, et tu peux la prévenir par SMS.</p></div></div>
-<div class="step"><b>3</b><div><strong>Accepte, termine, gagne</strong><p>Objectif terminé : l'heure s'affiche ✅ et les cœurs tombent.</p></div></div></div>
-<h2 class="h2">Autres façons de jouer</h2><div class="ways">${['mystere','soir','chasse','defi'].map((k,i)=>`<button class="way" data-ctype="${k}"><span class="im" style="display:block">${art(['bienetre','animaux','appart','bienetre'][i],1)}<em>${TYPES[k][2]}</em></span><div class="tx"><b>${TYPES[k][0]}</b><span>${TYPES[k][1]}</span></div></button>`).join('')}</div>
+<h2 class="h2">Règles</h2><p class="lead">Tout ce qu'il faut savoir, de la connexion jusqu'aux cœurs.</p><div class="steps">
+<div class="step"><b>1</b><div><strong>Faire une tâche</strong><p>Va dans « Tâches », onglet « À faire », touche la tâche puis « Accepter la tâche ». Les autres voient que tu l'as prise. Fais-la dans la vraie vie, puis touche « ✅ Objectif terminé » : la date et l'heure s'affichent et tu gagnes les cœurs.</p></div></div>
+<div class="step"><b>2</b><div><strong>Recevoir les tâches</strong><p>Quand l'app est ouverte, une bannière s'affiche en haut avec un petit son, et la cloche 🔔 garde toutes les notifications. Avec l'app ntfy, tu es prévenue même téléphone verrouillé (voir « Maison » → « Alertes sur l'iPhone »).</p></div></div>
+<div class="step"><b>3</b><div><strong>Si tu ne peux pas</strong><p>Ouvre la tâche et touche « 🤒 Je ne peux pas », avec la raison si tu veux. La tâche reste disponible pour les autres. Attention : à partir de 3 annulations en 7 jours, tu perds des cœurs et tu prends un carton. La sanction se décide à trois.</p></div></div>
+<div class="step"><b>4</b><div><strong>Se déconnecter</strong><p>Touche ton émoji en haut à droite, puis « Se déconnecter ». L'app te dit « À tout à l'heure, bisous 😘 » et se verrouille. Elle se verrouille aussi toute seule après 10 minutes en arrière-plan.</p></div></div></div>
+<h2 class="h2">Autre manière de faire les tâches</h2><div class="ways">${['mystere','soir','chasse','defi'].map((k,i)=>`<button class="way" data-ctype="${k}"><span class="im" style="display:block">${art(['bienetre','animaux','appart','bienetre'][i],1)}<em>${TYPES[k][2]}</em></span><div class="tx"><b>${TYPES[k][0]}</b><span>${TYPES[k][1]}</span></div></button>`).join('')}</div>
 <h2 class="h2">Cœurs</h2><div class="stats">${Object.keys(P).map(k=>`<div class="stat" style="border-color:${k===me?P[k].c:''}"><b style="color:${P[k].c}">${sc[k].h}</b><span>${P[k].n}</span></div>`).join('')}</div>
 <h2 class="h2">Questions</h2><p class="lead">Tout ce qu'il faut savoir, étape par étape.</p>
 <details><summary>Comment envoyer une tâche ?</summary><p>1. Touche le gros bouton rond <b>+</b> en bas de l'écran.<br>2. La tâche part à tout le monde. Dans « Pour qui ? », tu peux dire qui serait l'idéal. Ex : « Idéalement pour Fiona 🎀 ». Sinon laisse « Peu importe ».<br>3. Dans « Objectif », écris ce qu'il faut faire. Ex : Sortir les poubelles.<br>4. Si la tâche se passe ailleurs qu'à la maison, écris l'adresse dans « Destination ». Ex : 16 rue Dupin, Paris 6e.<br>5. Choisis combien de cœurs tu donnes. Ex : 1 ♥.<br>6. Touche « Envoyer ». Les deux autres la reçoivent tout de suite, avec une alerte.</p></details>
@@ -435,9 +436,9 @@ ${sent.length?`<h2 class="h2">Envoyées en cours <small>${sent.length}</small></
 <details><summary>Comment avoir l'appli sur l'écran d'accueil ?</summary><p>1. Ouvre le lien de l'appli dans Safari.<br>2. Touche le bouton Partager (le carré avec une flèche vers le haut).<br>3. Touche « Sur l'écran d'accueil », puis « Ajouter ».<br>L'icône apparaît avec tes autres applis.</p></details>
 <details><summary>Qui peut voir l'appli ?</summary><p>Seulement Fiona 🎀, Nan 👑 et Mag 🌺. Il faut connaître le code familial : sans lui, on ne voit rien. Tout est chiffré.</p></details>
 <details><summary>Et si on oublie le code familial ?</summary><p>Personne ne peut le retrouver, même pas Fiona. Garde-le bien en tête, ou note-le sur un papier rangé dans un endroit sûr. Ne l'envoie jamais par message.</p></details>
-<details><summary>Comment recevoir les alertes même appli fermée ?</summary><p>1. Installe l'appli gratuite « ntfy » depuis l'App Store.<br>2. Dans My casa, va dans « Maison » → « Alertes sur l'iPhone » et touche « Copier mon nom d'alerte ».<br>3. Ouvre ntfy, touche +, colle le nom, touche « Subscribe ».<br>4. Autorise les notifications.<br>C'est tout : tu seras prévenue à chaque nouvelle tâche, même téléphone verrouillé.</p></details>
-<details><summary>C'est gratuit ?</summary><p>Oui, 100 % gratuit. Pas de compte à créer, pas d'abonnement. Ne paie jamais rien pour l'appli.</p></details>
-<p class="foot">My casa ta casa · rien que pour Fiona, Nan et Mag</p>`};
+<details><summary>Comment recevoir les alertes même appli fermée ?</summary><p>1. Installe l'appli gratuite « ntfy » depuis l'App Store.<br>2. Dans My Casa, va dans « Maison » → « Alertes sur l'iPhone » et touche « Copier mon nom d'alerte ».<br>3. Ouvre ntfy, touche +, colle le nom, touche « Subscribe ».<br>4. Autorise les notifications.<br>C'est tout : tu seras prévenue à chaque nouvelle tâche, même téléphone verrouillé.</p></details>
+<details><summary>C'est gratuit ?</summary><p>Oui, 100 % gratuit. Pas de compte à créer, pas d'abonnement, et on ne te demandera jamais de payer quoi que ce soit pour l'appli.</p></details>
+<p class="foot">My Casa, Ta Casa · rien que pour Fiona, Nan et Mag</p>`};
 
 V.missions=()=>{let L=missions.slice().sort((a,b)=>b.ts-a.ts);
 L=L.filter(m=>mf==='moi'?isTodo(m):mf==='env'?m.from===me&&!closed(m):closed(m)).filter(m=>cf==='all'||m.cat===cf);
@@ -509,7 +510,7 @@ let openId=null,tk=null;
 const detail=()=>{const m=missions.find(x=>x.id===openId);if(!m){closeSheet();return}
 const d=doer(m),mine=canTake(m)||myActive(m)||(!isAll(m)&&m.to===me),s=ST[m.status]||ST.open,cl=Object.entries(cantsOf(m));
 const maps=m.place?'https://maps.apple.com/?q='+encodeURIComponent(m.place):'';
-const msg='NOUVELLE TÂCHE : '+m.title+(m.note?' — '+m.note:'')+(m.place?' ('+m.place+')':'')+' · +'+(m.rew||1)+' ♥ · Ouvre My casa ta casa';
+const msg='NOUVELLE TÂCHE : '+m.title+(m.note?' — '+m.note:'')+(m.place?' ('+m.place+')':'')+' · +'+(m.rew||1)+' ♥ · Ouvre My Casa, Ta Casa';
 let left='';if(m.deadline&&!closed(m)){const ms=m.deadline-Date.now();left=ms<=0?'Temps écoulé':Math.floor(ms/36e5)+' h '+String(Math.floor(ms%36e5/6e4)).padStart(2,'0')+' min'}
 const ok=m.status==='done'?'ok':'';
 $('#box').innerHTML=`<div class="grab"></div>${gtaCard({...m,title:shown(m)},m.status==='open'?'NOUVELLE TÂCHE':m.status==='accepted'?'EN COURS':m.status==='cant'?'PAS POSSIBLE':'TERMINÉE')}
@@ -613,14 +614,14 @@ const clock=()=>{const d=new Date(),c=$('#clk');$('#ch').textContent=String(d.ge
 const DL={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}};
 const icsEsc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/[,;]/g,c=>'\\'+c).replace(/\n/g,'\\n');
 const icsDate=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
-const makeIcs=(m,d)=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My casa ta casa//FR','BEGIN:VEVENT','UID:'+m.id+'-'+Date.now()+'@mycasa','DTSTAMP:'+icsDate(new Date()),'DTSTART:'+icsDate(d),'DURATION:PT30M','SUMMARY:'+icsEsc('🏠 '+m.title),'DESCRIPTION:'+icsEsc((m.note||'')+' · My casa ta casa'),m.place?'LOCATION:'+icsEsc(m.place):'','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(m.title),'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+const makeIcs=(m,d)=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Casa, Ta Casa//FR','BEGIN:VEVENT','UID:'+m.id+'-'+Date.now()+'@mycasa','DTSTAMP:'+icsDate(new Date()),'DTSTART:'+icsDate(d),'DURATION:PT30M','SUMMARY:'+icsEsc('🏠 '+m.title),'DESCRIPTION:'+icsEsc((m.note||'')+' · My Casa, Ta Casa'),m.place?'LOCATION:'+icsEsc(m.place):'','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(m.title),'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
 const localInput=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
 /* ---------- alertes ---------- */
 let AC=null,sound=true;try{sound=localStorage.getItem('mycasa_sound')!=='0'}catch(e){}
 document.addEventListener('pointerdown',()=>{try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)()}AC.resume()}catch(e){}},{passive:true});
 const chime=()=>{if(!sound||!AC||AC.state!=='running')return;const t=AC.currentTime;[[880,0],[1318.5,.12]].forEach(([f,dt])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(.18,t+dt+.01);g.gain.exponentialRampToValueAtTime(.001,t+dt+.5);o.connect(g).connect(AC.destination);o.start(t+dt);o.stop(t+dt+.55)})};
 const notify=(title,body,link)=>{document.querySelectorAll('.ban').forEach(x=>x.remove());const b=document.createElement('button');b.className='ban';b.setAttribute('role','alert');if(link==='mur')b.dataset.tab='mur';else if(link)b.dataset.open=link;
-b.innerHTML=`<span class="ic">🏠</span><span class="tx"><span class="hd2"><span>My casa</span><span>maintenant</span></span><b>${esc(title)}</b><span class="bd">${esc(body)}</span></span>`;document.body.appendChild(b);setTimeout(()=>b.remove(),5600);chime();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
+b.innerHTML=`<span class="ic">🏠</span><span class="tx"><span class="hd2"><span>My Casa</span><span>maintenant</span></span><b>${esc(title)}</b><span class="bd">${esc(body)}</span></span>`;document.body.appendChild(b);setTimeout(()=>b.remove(),5600);chime();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
 try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(title,{body,tag:link||'mycasa'})}catch(e){}tabbar()};
 let lastSeen=0;try{lastSeen=+localStorage.getItem('mycasa_seen')||0}catch(e){}
 const events=()=>{const E=[];missions.forEach(m=>{const tt=m.title;
@@ -652,7 +653,7 @@ service cloud.firestore {
     }
   }
 }`;
-const push=(to,msg)=>{if(!TOPIC)return;to.filter(k=>k!==me&&P[k]).forEach(k=>{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+k,title:'My casa ta casa 🏠',message:msg,click:APPURL,tags:['house']})}).catch(()=>{})})};
+const push=(to,msg)=>{if(!TOPIC)return;to.filter(k=>k!==me&&P[k]).forEach(k=>{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+k,title:'My Casa, Ta Casa 🏠',message:msg,click:APPURL,tags:['house']})}).catch(()=>{})})};
 const others=()=>Object.keys(P).filter(k=>k!==me);
 try{me=localStorage.getItem('mycasa_me')}catch(e){}
 (async()=>{const C0=window.MYCASA_CONFIG;
