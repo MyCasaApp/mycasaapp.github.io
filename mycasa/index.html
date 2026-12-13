@@ -94,6 +94,7 @@ body.frost::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:
 body.glowwarm::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;background:radial-gradient(90% 50% at 85% -5%,#ffd27a24,transparent 65%)}
 body.spooky::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;background:radial-gradient(130% 80% at 50% 50%,transparent 55%,#1a0630aa)}
 body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:51;background:radial-gradient(100% 50% at 50% 110%,#ff4f8622,transparent 70%)}
+#pin1:placeholder-shown,#pin2:placeholder-shown{letter-spacing:normal!important;font-size:16px!important}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -568,7 +569,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Les fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213082205';
+const APPVER='20261213083844';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -585,12 +586,31 @@ const fidCheck=async()=>{const r=await navigator.credentials.get({publicKey:{cha
 const faceGate=next=>{FGATE=next;gate('Ce téléphone est protégé par Face ID.',`<div style="text-align:center;font-size:64px;line-height:1;margin:6px 0 14px">🙂</div><button class="btn full" style="width:100%" data-fid>Ouvrir avec Face ID</button><button class="btn sec" style="width:100%;margin-top:10px" data-usecode>Utiliser le code familial</button><p class="err" id="fidE" style="text-align:center;margin-top:10px"></p>`)};
 const fidOffer=()=>{gate('Tu veux ouvrir l\'appli avec ton visage ?',`<div style="text-align:center;font-size:64px;line-height:1;margin:6px 0 14px">🙂</div><p style="color:var(--dim);font-size:14px;text-align:center;margin:0 0 14px">Face ID sera demandé à chaque ouverture, seulement sur ce téléphone. Ton visage reste dans l'iPhone, l'appli ne le voit jamais.</p><button class="btn full" style="width:100%" data-fidon>🙂 Activer Face ID</button><button class="btn sec" style="width:100%;margin-top:10px" data-fidlater>Plus tard</button><p class="err" id="fidE" style="text-align:center;margin-top:10px"></p>`)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(FID()&&KEY&&!FGATE&&hiddenAt&&Date.now()-hiddenAt>30000){closeSheet&&closeSheet();faceGate(()=>enter())}});
-const afterUnlock=()=>{if(!me||!P[me]){gate('Qui es-tu ? Choisis ton prénom sur ce téléphone.',roleList(Object.keys(P)));return}enter()};
+/* ---------- code perso par profil ---------- */
+let PINST=null,pinTries=0,pinUntil=0;
+const pinHash=async(pin,salt)=>{const k=await crypto.subtle.importKey('raw',te.encode('mycasa-pin:'+pin),'PBKDF2',false,['deriveBits']);const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));return b64(b)};
+const pinOK=k=>{try{return localStorage.getItem('mycasa_pinok')===k}catch(e){return false}};
+const setPinOK=k=>{try{localStorage.setItem('mycasa_pinok',k)}catch(e){}};
+const getProf=async k=>{if(!fs||!ACCESS)return null;const r=await fs.collection('profiles').where('k','==',ACCESS).get();let f=null;for(const d of r.docs){if(d.id===k){f=await D(d.data());break}}return f};
+const pinField=(id,ph)=>`<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${ph}" style="width:100%;margin-bottom:10px;text-align:center;letter-spacing:.5em;font-size:22px">`;
+const pinGate=async k=>{gate('Un instant…','<div class="spin"></div>');let pr=null;try{pr=await getProf(k)}catch(e){gate('Connexion impossible. Vérifie Internet puis réessaie.','<button class="btn sec" style="width:100%" data-backroles>Retour</button>');return}
+if(pr&&pr.h){PINST={k,mode:'check',pr};gate(`🔒 Profil de ${P[k].n} ${P[k].e}. Tape son code perso à 4 chiffres.`,`${pinField('pin1','• • • •')}<button class="btn full" style="width:100%" data-pinok>Valider</button><button class="btn sec" style="width:100%;margin-top:10px" data-backroles>Ce n'est pas moi</button><p class="err" id="pinE" style="text-align:center;margin-top:10px"></p><p style="color:var(--dim);font-size:13px;text-align:center;margin-top:6px">Code perso oublié ? Demande à Fiona de le réinitialiser.</p>`)}
+else{PINST={k,mode:'create'};gate(`${P[k].e} ${P[k].n}, crée ton code perso à 4 chiffres. Il protège ton profil : personne d'autre ne pourra choisir ton prénom. Ne le dis à personne.`,`${pinField('pin1','Ton code (4 chiffres)')}${pinField('pin2','Retape-le')}<button class="btn full" style="width:100%" data-pinok>Créer mon code</button><button class="btn sec" style="width:100%;margin-top:10px" data-backroles>Retour</button><p class="err" id="pinE" style="text-align:center;margin-top:10px"></p>`)}
+setTimeout(()=>$('#pin1')?.focus(),60)};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pin1'||e.target.id==='pin2')){e.preventDefault();pinSubmit()}});
+const pinSubmit=async()=>{const er=$('#pinE'),p1=($('#pin1')?.value||'').trim(),st=PINST;if(!st)return;if(!/^\d{4}$/.test(p1)){er.textContent='Il faut exactement 4 chiffres.';return}
+if(st.mode==='create'){const p2=($('#pin2')?.value||'').trim();if(p1!==p2){er.textContent='Les deux codes ne sont pas pareils. Recommence.';return}
+const salt=crypto.getRandomValues(new Uint8Array(16));try{await db.doc('profiles/'+st.k).set(await E({id:st.k,salt:b64(salt),h:await pinHash(p1,salt),ts:Date.now()}))}catch(e){er.textContent='Enregistrement impossible. Vérifie Internet.';return}
+toast('🔒 Code perso créé','Ton profil est protégé');PINST=null;setPinOK(st.k);me=st.k;try{localStorage.setItem('mycasa_me',st.k)}catch(e){}enter();return}
+if(Date.now()<pinUntil){er.textContent='Trop d\'essais. Attends un peu.';return}
+const h=await pinHash(p1,ub(st.pr.salt));if(h!==st.pr.h){pinTries++;pinUntil=Date.now()+Math.min(300000,2000*2**pinTries);er.textContent='Ce n\'est pas le bon code perso.';$('#pin1').value='';return}
+pinTries=0;PINST=null;setPinOK(st.k);me=st.k;try{localStorage.setItem('mycasa_me',st.k)}catch(e){}enter()};
+const afterUnlock=()=>{if(!me||!P[me]){gate('Qui es-tu ? Choisis ton prénom sur ce téléphone.',roleList(Object.keys(P)));return}if(fs&&!pinOK(me)){pinGate(me);return}enter()};
 const unlocked=async()=>{tries=0;if(KEY&&ACCESS)vSet({key:KEY,access:ACCESS,topic:TOPIC});subscribe();
 let no='';try{no=localStorage.getItem('mycasa_faceid_no')||''}catch(e){}
 if(VIA_CODE&&!FID()&&!no&&await fidOK()){VIA_CODE=false;fidOffer();return}VIA_CODE=false;afterUnlock()};
 const roleList=ks=>`<div class="roles">${ks.map(k=>`<button class="role" data-claim="${k}">${av(k)}<div><b>${P[k].n}</b><div style="color:var(--dim);font-size:13px">${k==='fiona'?'Membre de la maison':k==='maman'?'Membre de la maison · Mams':'Membre de la maison · Tata'}</div></div></button>`).join('')}</div>`;
-const claim=k=>{me=k;try{localStorage.setItem('mycasa_me',k)}catch(e){}enter();return;
+const claim=k=>{if(fs){pinGate(k);return}me=k;try{localStorage.setItem('mycasa_me',k)}catch(e){}enter();return;
 db.doc('members/'+myId).set({id:myId,who:k,ts:Date.now()}).then(()=>{me=k;lockGate()}).catch(()=>gate('Accès refusé. Il faut être invitée avec le droit de modifier.',''))};
 
 /* ---------- views ---------- */
@@ -771,6 +791,9 @@ if(D.rr!=null){const c=structuredClone(contract||{rules:RULES,signed:{}});c.rule
 if(b.hasAttribute('data-sign')){const c=structuredClone(contract||{rules:RULES,signed:{}});c.signed={...c.signed,[me]:Date.now()};W.contract(c)}
 if(D.dp)W.delPost(D.dp);
 if(D.lockapp!=null)bye();
+if(D.pinok!=null){pinSubmit();return}
+if(D.backroles!=null){PINST=null;try{localStorage.removeItem('mycasa_me');localStorage.removeItem('mycasa_pinok')}catch(x){}me=null;gate('Qui es-tu ? Choisis ton prénom sur ce téléphone.',roleList(Object.keys(P)));return}
+if(D.testnotif!=null){if(!TOPIC){toast('Pas encore prêt','Réessaie dans un instant');return}fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:TOPIC+'-'+me,title:'My Casa, Ta Casa 🏠',message:'✅ Test réussi : tes alertes marchent !',tags:['white_check_mark']})}).then(()=>toast('🔔 Test envoyé','Tu dois recevoir une alerte ntfy dans quelques secondes'),()=>toast('Envoi impossible','Vérifie Internet'));return}
 if(D.fid!=null){const er=$('#fidE');fidCheck().then(ok=>{if(!ok)throw 0;const n=FGATE;FGATE=null;LOGIN='faceid';n&&n()},()=>{if(er)er.textContent='Face ID n\'a pas marché. Réessaie, ou utilise le code familial.'});return}
 if(D.usecode!=null){FGATE=null;KEY=null;vDel();lock=null;location.reload();return}
 if(D.fidon!=null){const er=$('#fidE');const inGate=!$('#gate').classList.contains('hidden');fidEnable().then(()=>{(me&&me!=='fiona'&&P[me]&&push(['fiona'],`✅ ${P[me].n} ${P[me].e} a activé Face ID`));toast('🙂 Face ID activé','Il sera demandé à chaque ouverture sur ce téléphone');inGate?afterUnlock():openMenu()},()=>{if(er)er.textContent='Face ID n\'a pas pu être activé. Vérifie que Face ID est réglé dans Réglages > Face ID et code.';else toast('Face ID pas activé','Vérifie Réglages > Face ID et code')});return}
@@ -859,7 +882,7 @@ const openFeed=()=>{const E=events();$('#box').innerHTML=`<div class="grab"></di
 const openMenu=()=>{const perm='Notification' in window?Notification.permission:'none';$('#box').innerHTML=`<div class="grab"></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">${av(me,52)}<div><h2 style="font-size:26px">${P[me].n}</h2><span style="color:var(--dim);font-size:14px">Membre de la maison</span></div></div>
 <div class="panel" style="margin-bottom:12px"><b>Alertes</b><p style="color:var(--dim);font-size:14px;margin:6px 0 12px">Quand l'app est ouverte, chaque nouvelle tâche, tâche prise, terminée ou impossible s'affiche en haut de l'écran avec un petit son.</p>
 <button class="btn sec" style="width:100%;margin-bottom:8px" data-snd>${sound?'🔔 Son activé':'🔕 Son coupé'}</button>
-<button class="btn sec" style="width:100%" data-tab="maison">📲 Recevoir les alertes sur l'iPhone</button></div>
+<button class="btn sec" style="width:100%;margin-bottom:8px" data-tab="maison">📲 Recevoir les alertes sur l'iPhone</button><button class="btn sec" style="width:100%" data-testnotif>🔔 Tester mes alertes</button></div>
 <div class="panel" style="margin-bottom:12px"><b>Face ID</b><p style="color:var(--dim);font-size:14px;margin:6px 0 12px">${FID()?'Activé sur ce téléphone : ton visage est demandé à chaque ouverture.':'Pas activé : l\'appli s\'ouvre directement sur ce téléphone.'}</p><button class="btn sec" style="width:100%" ${FID()?'data-fidoff>Désactiver Face ID':'data-fidon>🙂 Activer Face ID'}</button></div>
 <button class="btn full" style="width:100%" data-lockapp>Se déconnecter</button><button class="btn sec" style="width:100%;margin-top:8px" data-close>Fermer</button>`;$('#sheet').classList.add('open')};
 const bye=()=>{const w=['À tout à l\'heure','À bientôt','À plus tard'][Math.floor(Math.random()*3)];const d=document.createElement('div');d.className='bye';d.innerHTML=`<div><div style="font-size:64px;line-height:1">${P[me]?.e||'🏠'}</div><h2>${w}${me?' '+P[me].n:''} !</h2><p>Bisous 😘</p></div>`;closeSheet();document.body.appendChild(d);if(local){me=null;saveLocal()}KEY=null;vDel();setTimeout(()=>location.reload(),2500)};
