@@ -100,6 +100,10 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .petb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 10px;border-radius:18px;background:var(--s1);border:1px solid var(--line);color:inherit}
 .petb b{font-size:14px}.petb small{font-size:10.5px;color:var(--dim);text-align:center;line-height:1.2}.petb:active{transform:scale(.96)}
 .tb .in{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tb button{font-size:10.5px!important}
+.ban.banc{display:block;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:bancIn .45s cubic-bezier(.2,.9,.3,1.2)}
+.ban.banc .gta{box-shadow:0 18px 40px #000c}
+.ban.banc b{display:inline!important;margin:0!important;font-size:inherit!important}.ban.banc .gta h3{font-size:20px}
+@keyframes bancIn{from{transform:translateY(-130%)}to{transform:none}}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -650,7 +654,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213103259';
+const APPVER='20261213104727';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -729,7 +733,7 @@ return`${THEME&&THEME.banner?`<div class="fete">${THEME.banner}</div>`:''}<div c
 <h2 class="h2">Tâches à accomplir <small>${todo.length?todo.length+' en attente':''}</small></h2>${todo.map(row).join('')||'<div class="panel empty">Aucune tâche à accomplir. Profite ! 🎉<br><br><button class="btn sm" data-tab="new">Créer une tâche</button></div>'}
 ${sent.length?`<h2 class="h2">Envoyées en cours <small>${sent.length}</small></h2>${sent.slice(0,3).map(row).join('')}`:''}
 ${petsStrip()}
-<h2 class="h2">Aperçu d'une tâche <small>exemple</small></h2><p class="lead">Voilà ce que la personne reçoit sur son téléphone :</p>${gtaCard(SAMPLES[0],'NOUVELLE TÂCHE')}
+<h2 class="h2">Aperçu d'une tâche <small>exemple</small></h2><p class="lead">Voilà la notification qui arrive en haut de l'écran quand l'appli est ouverte :</p>${gtaCard(SAMPLES[0],'NOUVELLE TÂCHE')}
 <h2 class="h2">Exemple d'idée</h2><div class="ideas" style="grid-template-columns:minmax(0,1fr)">${pop.map(([c,n])=>{const i=IDEAS[c][n];return`<div class="idea"><small>${CAT[c].n}</small><b>${esc(i[0])}</b><span class="d">${esc(i[1])}</span><span class="h">${'♥'.repeat(i[2])}</span><div class="bb"><button data-useidea="${c}:${n}:0">Utiliser</button><button data-useidea="${c}:${n}:1">Personnaliser</button></div></div>`}).join('')}</div>
 <h2 class="h2">Règles</h2><p class="lead">Tout ce qu'il faut savoir…</p><div class="steps">
 <div class="step"><b>1</b><div><strong>Faire une tâche</strong><p>Va dans « Tâches », onglet « À faire », touche la tâche puis « Accepter la tâche ». Les autres voient que tu l'as prise. Fais-la dans la vraie vie, puis touche « ✅ Objectif terminé » : la date et l'heure s'affichent et tu gagnes les cœurs.</p></div></div>
@@ -816,7 +820,7 @@ ${all?'<div class="stamp">✓ Contrat validé par toutes</div>':''}<p style="col
 <button class="btn sec" style="width:100%;margin-top:8px" data-switch>Changer de personne sur ce téléphone</button></div>`};
 
 const render=()=>{if(!me)return;tabbar();
-const l=$('#live');l.className='live'+(live?' on':'');const on_=onlineList();l.querySelector('span').textContent=local?'Aperçu':live?`${on_.length} en direct`:'Connexion…';const ii=l.querySelector('i');if(ii)ii.textContent=live?on_.length:'';l.title=live?on_.map(k=>P[k].n).join(', ')+' en direct':'';$('#meAv').style.background=P[me].c;$('#meAv').textContent=P[me].e;
+const l=$('#live');l.className='live'+(live?' on':'');const on_=onlineList();l.querySelector('span').textContent=local?'Aperçu':live?`${on_.length} en direct`:'Connexion…';const ii=l.querySelector('i');if(ii)ii.textContent=live?on_.length:'';l.title=live?on_.length+' en direct':'';$('#meAv').style.background=P[me].c;$('#meAv').textContent=P[me].e;
 $('#view').innerHTML=V[tab]()};
 
 /* ---------- tâche detail ---------- */
@@ -939,8 +943,8 @@ let mv=0,wv=0,seenW=null;
 /* ---------- présence : qui est en direct ---------- */
 let PRES={},wasAll=false;
 const onlineList=()=>{const now=Date.now(),l=Object.keys(P).filter(k=>PRES[k]&&now-PRES[k]<70000);if(me&&P[me]&&!document.hidden&&!l.includes(me))l.push(me);return l};
-const presUI=()=>{const l=$('#live');if(!l||!live||local)return;const on_=onlineList();l.querySelector('span').textContent=`${on_.length} en direct`;const ii=l.querySelector('i');if(ii)ii.textContent=on_.length;l.title=on_.map(k=>P[k].n).join(', ')+' en direct';
-const all=on_.length===Object.keys(P).length;if(all&&!wasAll)toast('🎉 Vous êtes toutes les trois en direct !',on_.map(k=>P[k].e).join(' ')+' Fiona, Nan et Mag sont connectées');wasAll=all};
+const presUI=()=>{const l=$('#live');if(!l||!live||local)return;const on_=onlineList();l.querySelector('span').textContent=`${on_.length} en direct`;const ii=l.querySelector('i');if(ii)ii.textContent=on_.length;l.title=on_.length+' en direct';
+const all=on_.length===Object.keys(P).length;if(all&&!wasAll)toast('🎉 3 en direct !','Vous êtes toutes les trois connectées');wasAll=all};
 const beat=async(gone)=>{if(!db||!me||!P[me]||!KEY)return;try{await db.doc('presence/'+me).set(await E({id:me,ts:gone?0:Date.now()}))}catch(e){}};
 setInterval(()=>{if(!document.hidden)beat()},25000);setInterval(presUI,10000);
 document.addEventListener('visibilitychange',()=>{beat(document.hidden);setTimeout(presUI,300)});addEventListener('pagehide',()=>beat(true));
@@ -948,12 +952,12 @@ const subscribe=()=>{if(subbed||!db)return;subbed=true;
 db.collection('presence').onSnapshot(s=>{Promise.all(s.docs.map(d=>D(d.data()))).then(arr=>{const o={};arr.forEach(x=>{if(x&&x.id)o[x.id]=x.ts||0});PRES=o;presUI()})},()=>{});setTimeout(()=>beat(),1500);
 db.collection('missions').onSnapshot(s=>{const v=++mv,raw=s.docs.map(d=>d.data());Promise.all(raw.map(D)).then(arr=>{if(v!==mv)return;live=true;const list=arr.filter(m=>m&&m.id);
 if(seen&&me)list.forEach(m=>{const old=missions.find(x=>x.id===m.id),tt=m.title;
-if(!seen.has(m.id)){if(m.from!==me&&(isAll(m)||m.to===me))notify('Nouvelle tâche de '+nm(m.from),shown(m)+' · +'+(m.rew||1)+' ♥'+(hasPref(m.pref,me)?' · '+P[m.from].n+' aimerait que ce soit toi':''),m.id);return}
+if(!seen.has(m.id)){if(m.from!==me&&(isAll(m)||m.to===me))notify('Nouvelle tâche de '+nm(m.from),shown(m)+' · +'+(m.rew||1)+' ♥'+(hasPref(m.pref,me)?' · '+P[m.from].n+' aimerait que ce soit toi':''),m.id,m,'NOUVELLE TÂCHE');return}
 if(!old)return;
-if(old.status==='open'&&m.status==='accepted'&&m.by&&m.by!==me&&m.from===me)notify(nm(m.by)+' a pris ta tâche',tt,m.id);
-if(old.status!=='done'&&m.status==='done'&&doer(m)!==me)notify('✅ '+nm(doer(m))+' a terminé',tt+' · '+when(m.doneTs||Date.now()),m.id);
-const oc=cantsOf(old);Object.entries(cantsOf(m)).forEach(([k,v])=>{if(!oc[k]&&k!==me&&m.from===me)notify('🤒 '+nm(k)+' ne peut pas',tt+(v.why?' — '+v.why:''),m.id)});
-if(old.status!=='cant'&&m.status==='cant'&&m.from===me)notify('🤒 Personne ne peut faire la tâche',tt+(m.why?' — '+m.why:''),m.id)});
+if(old.status==='open'&&m.status==='accepted'&&m.by&&m.by!==me&&m.from===me)notify(nm(m.by)+' a pris ta tâche',tt,m.id,m,'TÂCHE ACCEPTÉE');
+if(old.status!=='done'&&m.status==='done'&&doer(m)!==me)notify('✅ '+nm(doer(m))+' a terminé',tt+' · '+when(m.doneTs||Date.now()),m.id,m,'TÂCHE TERMINÉE');
+const oc=cantsOf(old);Object.entries(cantsOf(m)).forEach(([k,v])=>{if(!oc[k]&&k!==me&&m.from===me)notify('🤒 '+nm(k)+' ne peut pas',tt+(v.why?' — '+v.why:''),m.id,m,'TÂCHE IMPOSSIBLE')});
+if(old.status!=='cant'&&m.status==='cant'&&m.from===me)notify('🤒 Personne ne peut faire la tâche',tt+(m.why?' — '+m.why:''),m.id,m,'TÂCHE IMPOSSIBLE')});
 if(!s.metadata?.fromCache||seen)seen=new Set(list.map(m=>m.id));
 missions=list;if(document.activeElement?.tagName!=='INPUT')render();else tabbar();if(openId)detail();migrate(raw,'missions')})},()=>{});
 db.doc('contract/main').onSnapshot(s=>{if(!s.exists)return;const raw=s.data();D(raw).then(c=>{if(c){contract=c;if(!raw.enc)put('contract/main',{...c,id:'main'})}if(tab==='maison')render()})},()=>{});
@@ -972,8 +976,8 @@ const localInput=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()
 let AC=null,sound=true;try{sound=localStorage.getItem('mycasa_sound')!=='0'}catch(e){}
 document.addEventListener('pointerdown',()=>{try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)()}AC.resume()}catch(e){}},{passive:true});
 const chime=()=>{if(!sound||!AC||AC.state!=='running')return;const t=AC.currentTime;[[880,0],[1318.5,.12]].forEach(([f,dt])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(.18,t+dt+.01);g.gain.exponentialRampToValueAtTime(.001,t+dt+.5);o.connect(g).connect(AC.destination);o.start(t+dt);o.stop(t+dt+.55)})};
-const notify=(title,body,link)=>{document.querySelectorAll('.ban').forEach(x=>x.remove());const b=document.createElement('button');b.className='ban';b.setAttribute('role','alert');if(link==='mur')b.dataset.tab='mur';else if(link)b.dataset.open=link;
-b.innerHTML=`<span class="ic">🏠</span><span class="tx"><span class="hd2"><span>My Casa</span><span>maintenant</span></span><b>${esc(title)}</b><span class="bd">${esc(body)}</span></span>`;document.body.appendChild(b);setTimeout(()=>b.remove(),5600);chime();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
+const notify=(title,body,link,cm,ctag)=>{document.querySelectorAll('.ban').forEach(x=>x.remove());const b=document.createElement('button');b.className='ban'+(cm?' banc':'');b.setAttribute('role','alert');if(link==='mur')b.dataset.tab='mur';else if(link)b.dataset.open=link;
+b.innerHTML=cm?gtaCard({...cm,title:shown(cm)},ctag):`<span class="ic">🏠</span><span class="tx"><span class="hd2"><span>My Casa</span><span>maintenant</span></span><b>${esc(title)}</b><span class="bd">${esc(body)}</span></span>`;document.body.appendChild(b);setTimeout(()=>b.remove(),cm?7000:5600);chime();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
 try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(title,{body,tag:link||'mycasa'})}catch(e){}tabbar()};
 let lastSeen=0;try{lastSeen=+localStorage.getItem('mycasa_seen')||0}catch(e){}
 const events=()=>{const E=[];missions.forEach(m=>{const tt=m.title;
