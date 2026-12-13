@@ -155,8 +155,8 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .czh9.ok{box-shadow:0 0 0 4px #22c55e}.czh9.bad{box-shadow:0 0 0 4px #ef4444}
 .cztime{text-align:center;color:var(--dim);font-weight:700;margin:14px 0}
 .czmem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px 14px 4px}
-.czcard{position:relative;aspect-ratio:3/4;border-radius:14px;perspective:600px}
-.czcard span{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;backface-visibility:hidden;transition:transform .35s;font-size:34px}
+.czcard{position:relative;aspect-ratio:3/4;border-radius:14px;-webkit-perspective:600px;perspective:600px;-webkit-tap-highlight-color:transparent;transform-style:preserve-3d}
+.czcard span{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .35s;font-size:34px}
 .czcard .bk{background:linear-gradient(135deg,#ff4f86,#a855f7);font-size:28px}.czcard .fr{background:#fffbea;transform:rotateY(180deg)}
 .czcard .fr img{width:86%;aspect-ratio:1;border-radius:50%;object-fit:cover}
 .czcard.on .bk{transform:rotateY(180deg)}.czcard.on .fr{transform:none}.czcard.ok .fr{box-shadow:0 0 0 3px #22c55e}
@@ -183,6 +183,7 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .czst.ok .skp{width:78%}.czst em{font-style:normal;font-size:9px;font-weight:800;color:var(--rc,#aaa)}
 .czrevp{width:170px;height:130px;margin:0 auto;display:grid;place-items:center;animation:czpop .6s cubic-bezier(.2,1.6,.4,1)}.czrevp .skp{width:100%}
 .czg .czsk.big{margin-top:14px}
+.volrow{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;background:var(--s2);border-radius:14px}.volrow input{flex:1;accent-color:#ff4f86;height:28px}.volrow b{min-width:44px;text-align:right;font-size:13px}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -584,6 +585,7 @@ const ambFor=(sid,hid)=>{const raw=[...(hid?AFX[hid]||[]:[]),...AFX[sid]];let cl
 return{list,cols:cl==='fr'?['#2b59ff','#ffffff','#ef4135','#ffd84d']:cl==='pt'?['#1f9a46','#e63946','#ffd84d','#ffffff']:null}};
 /* ---------- Ambiance sonore (saisons + fêtes, automatique) ---------- */
 const SND=(()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return{theme(){},toggle(){},isOn:()=>false,unlock(){}};
+let VOL=(()=>{try{const v=parseFloat(localStorage.getItem('mycasa_vol'));return isNaN(v)?.35:v}catch(e){return .35}})();const LV=()=>.16*VOL;
 let ctx=null,master=null,rev=null,bedNodes=[],timer=null,want=null,cur=null,step=0,nextT=0,started=false,padT=0,chord=0;
 let on=true;try{on=localStorage.getItem('mycasa_amb')!=='0'}catch(e){}
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],mf=m=>440*Math.pow(2,(m-69)/12);
@@ -652,13 +654,13 @@ else if(Math.random()<T.dens&&step%1===0){const deg=Math.floor(R(0,sc.length*2))
 if(T.ex&&step%16===0&&Math.random()<.2)EX[T.ex](t+R(0,spb*4));
 nextT+=spb;step++}};
 const fade=(to,s)=>{if(!master)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(to,t+s)};
-const apply=()=>{if(!ctx||!want)return;if(cur===want)return;const go=()=>{cur=want;const vs=VARS[cur]||[{}];CT={...TH_[cur],...pick(vs)};const sh=pick([0,0,-2,2,-3]);CT.root+=sh;const T=CT;step=0;padT=0;T._nt=0;noteI=0;tuneI=Math.floor(Math.random()*TUNES.length);nextT=ctx.currentTime+.1;bed(T.bed,T.bv||0);if(on)fade(.16,2.5)};if(cur){fade(0,1);setTimeout(go,1100)}else go()};
-const start=()=>{if(!on)return;init();if(ctx.state==='suspended')ctx.resume();if(!started){started=true;timer=setInterval(tick,200)}apply();fade(.16,2.5)};
+const apply=()=>{if(!ctx||!want)return;if(cur===want)return;const go=()=>{cur=want;const vs=VARS[cur]||[{}];CT={...TH_[cur],...pick(vs)};const sh=pick([0,0,-2,2,-3]);CT.root+=sh;const T=CT;step=0;padT=0;T._nt=0;noteI=0;tuneI=Math.floor(Math.random()*TUNES.length);nextT=ctx.currentTime+.1;bed(T.bed,T.bv||0);if(on)fade(LV(),2.5)};if(cur){fade(0,1);setTimeout(go,1100)}else go()};
+const start=()=>{if(!on)return;init();if(ctx.state==='suspended')ctx.resume();if(!started){started=true;timer=setInterval(tick,200)}apply();fade(LV(),2.5)};
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
 const first=()=>{if(on)start()};['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,first,{passive:true}));
 return{theme(sid,hid){want=(hid&&MAP[hid])||sid;if(ctx&&on)apply()},
 toggle(){on=!on;try{localStorage.setItem('mycasa_amb',on?'1':'0')}catch(e){}if(on)start();else fade(0,.8);return on},
-isOn:()=>on,_dbg:()=>({state:ctx&&ctx.state,cur,on})}})();
+vol:()=>VOL,setVol(v){VOL=Math.max(0,Math.min(1,v));try{localStorage.setItem('mycasa_vol',String(VOL))}catch(e){}if(master&&on){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(LV(),t,.08)}},isOn:()=>on,_dbg:()=>({state:ctx&&ctx.state,cur,on})}})();
 /* ---------- têtes des animaux ---------- */
 /* ---------- jardin du Portugal (illustration, selon la saison) ---------- */
 const GPAL={
@@ -801,10 +803,10 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261213145425';
+const APPVER='20261213161604';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
-const busy=()=>{const ae=document.activeElement;return !!($('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
+const busy=()=>{const ae=document.activeElement;return !!((typeof GAME!=='undefined'&&GAME)||$('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
 const go=()=>{if(busy()){setTimeout(go,4000);return}try{sessionStorage.setItem('mycasa_upd',m[1])}catch(e){}try{toast('✨ Nouvelle version','Mise à jour de l\'appli…')}catch(e){}setTimeout(()=>location.replace(location.pathname+'?u='+Date.now()+location.hash),900)};go()}catch(e){}};
 setTimeout(upd,2500);setInterval(()=>{if(!document.hidden)upd()},5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(upd,600)});
 /* ---------- Face ID (par téléphone) ---------- */
@@ -984,7 +986,7 @@ const czSeason=()=>{const d=new Date(),md=(d.getMonth()+1)*100+d.getDate();retur
 const CZS={noel:{n:'Noël',e:'🎄',fx:['🎁','⭐','🔔'],ob:'⛄'},hiver:{n:'Hiver',e:'❄️',fx:['❄️','🧤','☃️'],ob:'⛄'},printemps:{n:'Printemps',e:'🌸',fx:['🌸','🌷','🦋'],ob:'🌵'},ete:{n:'Été',e:'☀️',fx:['🍉','🍦','🐚'],ob:'🌵'},automne:{n:'Automne',e:'🍂',fx:['🍂','🌰','🍄'],ob:'🍄'},halloween:{n:'Halloween',e:'🎃',fx:['🎃','🍬','👻'],ob:'🎃'}};
 const CZIMG={};const czImg=k=>{if(!CZIMG[k]){const i=new Image();i.src=czPet(k).img;CZIMG[k]=i}return CZIMG[k]};
 const czHeadDraw=(x,k,cx,cy,r,ring)=>{const im=czImg(k);x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.clip();if(im.complete)x.drawImage(im,cx-r,cy-r,r*2,r*2);else{x.fillStyle='#555';x.fill()}x.restore();x.lineWidth=3;x.strokeStyle=ring||'#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()};
-const czEm=(x,e,cx,cy,s)=>{x.font=s+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,cx,cy)};
+const czEm=(x,e,cx,cy,s)=>{x.fillStyle='#ffffff';x.globalAlpha=1;x.font=s+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,cx,cy)};
 
 /* skins */
 /* ---------- skins dessinés (chapeaux, lunettes, cou) ---------- */
@@ -1057,14 +1059,14 @@ const CZGM=[
 {k:'paco',g:'saut',n:'Paco Saute',d:'Touche l\'écran pour faire sauter Paco. Ramasse les os !'},
 {k:'bebe',g:'memory',n:'Le Memory de Bébé',d:'Retrouve les paires le plus vite possible.'}];
 
-const czOpenGame=g=>{const G=CZGM.find(x=>x.g===g);if(!G)return;const ov=document.createElement('div');ov.id='czG';ov.innerHTML=`<div class="czgt"><button data-czq>✕</button><b>${G.n}</b><span id="czsc">0</span></div><div class="czga" id="czga"><div class="czintro">${czHeadHTML(G.k,110)}<h2>${G.n}</h2><p>${G.d}</p><button class="btn" data-czgo>▶ C'est parti !</button></div></div>`;document.body.appendChild(ov);GAME={g,G,score:0,stop:null};document.body.style.overflow='hidden'};
+const czOpenGame=g=>{const G=CZGM.find(x=>x.g===g);if(!G)return;const ov=document.createElement('div');ov.id='czG';ov.innerHTML=`<div class="czgt"><button data-czq>✕</button><b>${G.n}</b><span id="czsc">0</span></div><div class="czga" id="czga"><div class="czintro">${czHeadHTML(G.k,110)}<h2>${G.n}</h2><p>${G.d}</p><button class="btn" data-czgo>▶ C'est parti !</button></div></div>`;document.body.appendChild(ov);GAME={g,G,score:0,stop:null};document.body.style.overflow='hidden';const am=$('#amb');if(am)am.style.visibility='hidden';ov.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})};
 const czHeadHTML=(k,s)=>`<img class="czhd" src="${czPet(k).img}" style="width:${s}px;height:${s}px" alt="">`;
-const czClose=()=>{if(GAME&&GAME.stop)GAME.stop();$('#czG')?.remove();GAME=null;document.body.style.overflow='';render()};
+const czClose=()=>{try{if(GAME&&GAME.stop)GAME.stop()}catch(e){}$('#czG')?.remove();GAME=null;document.body.style.overflow='';const am=$('#amb');if(am)am.style.visibility='';render()};
 const czScore=v=>{GAME.score=Math.max(0,v);const s=$('#czsc');if(s)s.textContent=GAME.score};
 const czEnd=()=>{if(!GAME)return;if(GAME.stop)GAME.stop();GAME.stop=null;const m=czMine(),G=GAME.G,sc=GAME.score,old=m.best[G.g]||0,rec=sc>old,coins=Math.max(1,Math.round(sc/2));
 if(rec)m.best[G.g]=sc;m.coins+=coins;m.plays++;czSave();try{navigator.vibrate&&navigator.vibrate(rec?[60,40,120]:40)}catch(e){}
 $('#czga').innerHTML=`<div class="czintro">${czHeadHTML(G.k,96)}<h2>${rec?'🏆 Nouveau record !':'Bien joué !'}</h2><div class="czbig">${sc}</div><p>${rec?'Ton ancien record : '+old:'Ton record : '+(m.best[G.g]||0)}</p><div class="czgain">+${coins} 🪙</div><div class="czduo"><button class="btn" data-czgo>🔁 Rejouer</button><button class="btn sec" data-czq>Fermer</button></div></div>`};
-const czCanvas=()=>{const a=$('#czga');a.innerHTML='<canvas id="czcv"></canvas><div id="czhud"></div>';const cv=$('#czcv'),r=a.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;cv.style.width=r.width+'px';cv.style.height=r.height+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);return{cv,x,W:r.width,H:r.height}};
+const czCanvas=()=>{const a=$('#czga');a.innerHTML='<canvas id="czcv"></canvas><div id="czhud"></div>';const cv=$('#czcv'),r=a.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width||innerWidth-20),H=Math.round(r.height>100?r.height:innerHeight-90);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);const stop=e=>{if(e.cancelable)e.preventDefault()};cv.addEventListener('touchstart',stop,{passive:false});cv.addEventListener('touchmove',stop,{passive:false});return{cv,x,W,H}};
 const czLoop=fn=>{let id,last=performance.now(),alive=true;const f=t=>{if(!alive)return;const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt);id=requestAnimationFrame(f)};id=requestAnimationFrame(f);return()=>{alive=false;cancelAnimationFrame(id)}};
 const czHud=t=>{const h=$('#czhud');if(h)h.textContent=t};
 
@@ -1084,7 +1086,7 @@ let T=30,score=0,timer=null,cur=[];czScore(0);
 const pop=()=>{const free=[...Array(9).keys()].filter(i=>!cur.includes(i));if(!free.length)return;const i=free[Math.floor(Math.random()*free.length)],r=Math.random(),who=r<.18?'paco':'muffin',gold=who==='muffin'&&r>.9;cur.push(i);const b=a.querySelector(`[data-czh="${i}"]`);if(!b)return;b.dataset.who=who;b.dataset.gold=gold?1:'';b.querySelector('span').innerHTML=`<img src="${czPet(who).img}">${gold?'<i>👑</i>':''}`;b.classList.add('up');
 const life=Math.max(450,1100-(30-T)*20);setTimeout(()=>{b.classList.remove('up');b.dataset.who='';cur=cur.filter(j=>j!==i)},life)};
 const hit=e=>{const b=e.target.closest('.czh9');if(!b||!b.dataset.who)return;const w=b.dataset.who;score+=w==='paco'?-2:b.dataset.gold?3:1;czScore(score);b.classList.remove('up');b.classList.add(w==='paco'?'bad':'ok');setTimeout(()=>b.classList.remove('bad','ok'),250);b.dataset.who='';const i=+b.dataset.czh;cur=cur.filter(j=>j!==i)};
-a.addEventListener('pointerdown',hit);
+a.addEventListener('pointerdown',hit);a.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 timer=setInterval(()=>{T-=.1;if(Math.random()<.16+((30-T)/30)*.14)pop();const t=$('#czt');if(t)t.textContent='⏱ '+Math.ceil(T)+' s';if(T<=0)czEnd()},100);
 GAME.stop=()=>{clearInterval(timer);a.removeEventListener('pointerdown',hit)}};
 
@@ -1107,7 +1109,7 @@ const tap=e=>{const b=e.target.closest('.czcard');if(!b||lock||b.classList.conta
 if(deck[p.dataset.czm]===deck[q.dataset.czm]){p.classList.add('ok');q.classList.add('ok');found++;open=[];lock=false;if(found===8){upd();clearInterval(timer);setTimeout(czEnd,500)}}
 else{miss++;setTimeout(()=>{p.classList.remove('on');q.classList.remove('on');open=[];lock=false},700)}upd()};
 a.addEventListener('click',tap);GAME.stop=()=>{clearInterval(timer);a.removeEventListener('click',tap)}};
-const czStart=()=>{if(!GAME)return;if(GAME.stop)GAME.stop();GAME.score=0;({pluie:czPluie,coucou:czCoucou,saut:czSaut,memory:czMemory})[GAME.g]()};
+const czStart=()=>{if(!GAME)return;try{if(GAME.stop)GAME.stop()}catch(e){}GAME.stop=null;GAME.score=0;czScore(0);try{({pluie:czPluie,coucou:czCoucou,saut:czSaut,memory:czMemory})[GAME.g]()}catch(err){const a=$('#czga');if(a)a.innerHTML=`<div class="czintro"><h2>Oups 😿</h2><p>Le jeu n'a pas pu démarrer. Fais une capture de cet écran et envoie-la :</p><p style="font-size:12px;word-break:break-all">${esc(String(err&&err.message||err))}</p><button class="btn sec" data-czq>Fermer</button></div>`}};
 
 /* boule surprise */
 const czGacha=()=>{const m=czMine();if(m.coins<CZCOST)return;const s=czSeason();let x=Math.random()*CZWT,ra='c';for(const k of ['l','e','r','c']){if(x<CZW[k]){ra=k;break}x-=CZW[k]}
@@ -1163,6 +1165,7 @@ const closeSheet=()=>{openId=null;clearInterval(tk);$('#sheet').classList.remove
 
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{if(tab==='new'&&['cT','cD','cP'].includes(e.target.id)){readC();$('#prev').innerHTML=gtaCard({...C,title:C.t,note:C.d,from:me},'NOUVELLE TÂCHE')}});
+document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('[data-ambvol]');if(!r)return;SND.setVol(r.value/100);const v=$('#volv');if(v)v.textContent=r.value+' %'});
 document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();return}const b=e.target.closest('button,li[data-chk],li[data-demo]');if(!b)return;const D=b.dataset;if(b.classList.contains('ban'))b.remove();
 if(D.claim){claim(D.claim);return}
 if(D.tab){readC();tab=D.tab;if(tab==='new'&&!C)resetC();closeSheet();render();scrollTo(0,0)}
@@ -1306,7 +1309,7 @@ const unread=()=>events().filter(e=>e.t>lastSeen).length;
 const openFeed=()=>{const E=events();$('#box').innerHTML=`<div class="grab"></div><h2 style="font-size:28px;margin-bottom:6px">Notifications</h2>${E.length?`<ul class="feed">${E.map(e=>`<li class="${e.t>lastSeen?'new':''}"><span class="e">${e.e}</span><button style="text-align:left;flex:1" ${e.mur?'data-tab="mur"':`data-open="${e.id}"`}>${esc(e.x)}<small>${when(e.t)}</small></button></li>`).join('')}</ul>`:'<div class="empty">Aucune notification pour l\'instant.</div>'}<div class="acts"><button class="btn sec full" data-close>Fermer</button></div>`;$('#sheet').classList.add('open');lastSeen=Date.now();try{localStorage.setItem('mycasa_seen',lastSeen)}catch(e){}tabbar()};
 const openMenu=()=>{const perm='Notification' in window?Notification.permission:'none';$('#box').innerHTML=`<div class="grab"></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">${av(me,52)}<div><h2 style="font-size:26px">${P[me].n}</h2><span style="color:var(--dim);font-size:14px">Membre de la maison</span></div></div>
 <div class="panel" style="margin-bottom:12px"><b>Alertes</b><p style="color:var(--dim);font-size:14px;margin:6px 0 12px">Quand l'app est ouverte, chaque nouvelle tâche, tâche prise, terminée ou impossible s'affiche en haut de l'écran avec un petit son.</p>
-<button class="btn sec" style="width:100%;margin-bottom:8px" data-ambsnd>${SND.isOn()?'🎵 Ambiance sonore activée':'🔇 Ambiance sonore coupée'}</button><button class="btn sec" style="width:100%;margin-bottom:8px" data-snd>${sound?'🔔 Son activé':'🔕 Son coupé'}</button>
+<button class="btn sec" style="width:100%;margin-bottom:8px" data-ambsnd>${SND.isOn()?'🎵 Ambiance sonore activée':'🔇 Ambiance sonore coupée'}</button><div class="volrow"><span>🔈</span><input type="range" min="0" max="100" step="1" value="${Math.round(SND.vol()*100)}" data-ambvol aria-label="Volume de l'ambiance"><span>🔊</span><b id="volv">${Math.round(SND.vol()*100)} %</b></div><button class="btn sec" style="width:100%;margin-bottom:8px" data-snd>${sound?'🔔 Son activé':'🔕 Son coupé'}</button>
 <button class="btn sec" style="width:100%;margin-bottom:8px" data-tab="maison">📲 Recevoir les alertes sur l'iPhone</button><button class="btn sec" style="width:100%" data-testnotif>🔔 Tester mes alertes</button></div>
 ${me==='fiona'?`<div class="panel" style="margin-bottom:12px"><b>🧪 Test secret (visible seulement par toi)</b><p style="color:var(--dim);font-size:14px;margin:6px 0 12px">Envoie une fausse alerte « Nouvelle tâche » pour vérifier que les notifications arrivent. Aucune tâche n'est créée, rien n'apparaît dans l'appli.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn sec" data-ftest="maman">👑 À Nan</button><button class="btn sec" data-ftest="tata">🌺 À Mag</button><button class="btn sec" data-ftest="fiona">🎀 À moi</button><button class="btn sec" data-ftest="all">👑🌺🎀 À tout le monde</button></div></div>`:''}
 <div class="panel" style="margin-bottom:12px"><b>Face ID</b><p style="color:var(--dim);font-size:14px;margin:6px 0 12px">${FID()?'Activé sur ce téléphone : ton visage est demandé à chaque ouverture.':'Pas activé : l\'appli s\'ouvre directement sur ce téléphone.'}</p><button class="btn sec" style="width:100%" ${FID()?'disabled>✅ Face ID activé':'data-fidon>🙂 Activer Face ID'}</button></div>
