@@ -205,6 +205,7 @@ body[data-col=galaxie]{--a1:#a855f7!important;--a2:#ec4899!important}body[data-c
 @media(max-width:385px){.live>span:first-of-type{display:none!important}.hd .in{gap:6px!important}.hd{padding-left:10px!important;padding-right:10px!important}}
 @media(max-width:345px){.hd .clk{display:none!important}.hd .brand{font-size:12.5px!important}.big{font-size:30px!important}.czgames{gap:8px}.czgc b{font-size:13.5px}}
 .tb::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:#141831;pointer-events:none}
+@media (display-mode: standalone){html,body{min-height:100vh}}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -824,7 +825,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261214150125';
+const APPVER='20261214203841';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!((typeof GAME!=='undefined'&&GAME)||$('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
@@ -1418,6 +1419,15 @@ const sv=await vGet();const openVault=async()=>{try{gate('Ouverture de la casa�
 if(sv&&sv.key&&sv.access){if(FID()){faceGate(openVault);return}await openVault();return}
 lockGate()}catch(e){gate('Connexion impossible. Vérifie Internet, la configuration Firebase et que la connexion anonyme est activée.','')}})();
 }
+
+/* iPhone (appli sur l'écran d'accueil) : après le clavier, iOS rétrécit l'écran et laisse une bande noire en bas. On force iOS à recalculer la hauteur. */
+(()=>{const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let maxH=Math.max(innerHeight,SA?screen.height:0),busyFix=false;
+const typing=()=>document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,textarea,select');
+const fix=()=>{if(busyFix||typing())return;if(innerHeight>maxH)maxH=innerHeight;if(innerHeight>=maxH-4)return;busyFix=true;const b=document.body,y=scrollY;b.style.display='none';void b.offsetHeight;b.style.display='';scrollTo(0,y);setTimeout(()=>{busyFix=false;if(innerHeight>maxH)maxH=innerHeight},250)};
+addEventListener('resize',()=>{if(innerHeight>maxH)maxH=innerHeight});
+document.addEventListener('focusout',e=>{if(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))[160,450,1000].forEach(t=>setTimeout(fix,t))});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)[300,900].forEach(t=>setTimeout(fix,t))});
+addEventListener('pageshow',()=>setTimeout(fix,300));addEventListener('orientationchange',()=>setTimeout(fix,600));setTimeout(fix,800)})();
 </script>
 </body>
 </html>
