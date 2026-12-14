@@ -115,7 +115,7 @@ body.lovely::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .land .t{text-align:center}.land .bt,.tags{justify-content:center}
 .fname{display:flex;width:fit-content;margin-left:auto;margin-right:auto}
 .tb .in{display:grid!important;grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr)!important;max-width:none!important;gap:0!important;margin:0 auto;align-items:end}
-.tb .tbL,.tb .tbR{display:flex;align-items:flex-end;gap:18px;min-width:0}.tb .tbL{justify-content:flex-end;padding-right:14px}.tb .tbR{justify-content:flex-start;padding-left:14px}
+.tb .tbL,.tb .tbR{display:flex;align-items:flex-end;gap:clamp(4px,calc((100vw - 320px) / 5.5),18px);min-width:0}.tb .tbL{justify-content:flex-end;padding-right:clamp(4px,calc((100vw - 300px) / 7),14px)}.tb .tbR{justify-content:flex-start;padding-left:clamp(4px,calc((100vw - 300px) / 7),14px)}
 .tb .in button{min-height:48px!important;font-size:10.5px!important;min-width:0!important;padding:0 1px!important;gap:2px!important;flex:none;white-space:nowrap}
 .tb .in button svg{width:21px!important;height:21px!important}
 .tb .plus{width:44px!important;height:44px!important;border-radius:14px!important}
@@ -198,12 +198,13 @@ body[data-col=galaxie]{--a1:#a855f7!important;--a2:#ec4899!important}body[data-c
 .czsw{width:44px;height:28px;border-radius:10px;border:2px solid #fff3}
 /* ---- petits écrans (iPhone 15/14/13, SE, Android) ---- */
 @media(max-width:400px){.hd .brand{font-size:13px!important}.hd .clk{font-size:15px!important;padding:2px 5px!important}.live{gap:4px!important}
-.tb .tbL,.tb .tbR{gap:0!important;justify-content:space-evenly!important;padding:0 2px!important}
-.tb .tbL button,.tb .tbR button{flex:1 1 0!important;min-width:0!important;max-width:64px;font-size:clamp(8.5px,2.55vw,10.5px)!important;overflow:hidden;text-overflow:ellipsis}
-.tb .in button svg{width:20px!important;height:20px!important}
 .czcoins{position:static!important;display:inline-block;margin-top:6px}}
+@media(max-width:374px){.tb .tbL,.tb .tbR{gap:0!important;justify-content:space-evenly!important;padding:0 2px!important}
+.tb .tbL button,.tb .tbR button{flex:1 1 0!important;min-width:0!important;max-width:64px;font-size:clamp(8.5px,2.55vw,10.5px)!important;overflow:hidden;text-overflow:ellipsis}
+.tb .in button svg{width:20px!important;height:20px!important}}
 @media(max-width:385px){.live>span:first-of-type{display:none!important}.hd .in{gap:6px!important}.hd{padding-left:10px!important;padding-right:10px!important}}
 @media(max-width:345px){.hd .clk{display:none!important}.hd .brand{font-size:12.5px!important}.big{font-size:30px!important}.czgames{gap:8px}.czgc b{font-size:13.5px}}
+.tb::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:#141831;pointer-events:none}
 </style>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="gate">
@@ -823,7 +824,7 @@ const up=upcoming(6),all=upcoming(40);
 const cur=THEME&&THEME.holiday?`<div class="fnow"><small>En ce moment à la casa</small><h3>${THEME.fname[1]}</h3><p>${THEME.banner}</p><span class="bigi">${THEME.fname[0]}</span></div>`:`<div class="fnow"><small>En ce moment à la casa</small><h3>${SEASON[THEME.season].name}</h3><p>Prochaine fête : ${up[0]?up[0].ic+' '+up[0].n+' · '+when(up[0].d).toLowerCase():''}</p><span class="bigi">${THEME.deco[0]}</span></div>`;
 return`<h2 class="h2">Vos fêtes ${FR}${PT} <small>France et Portugal</small></h2>${THEME?cur:''}<div class="panel" style="padding:4px 14px">${up.map(row).join('')}<details class="fall"><summary>Voir toute l'année ▾</summary>${all.slice(6).map(row).join('')}</details></div>`};
 /* ---------- Mise à jour automatique ---------- */
-const APPVER='20261214143554';
+const APPVER='20261214150125';
 const upd=async()=>{if(!/^https?:/.test(location.protocol)||APPVER.startsWith('__'))return;try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER='([^']+)'/);if(!m||m[1]===APPVER)return;
 let tried='';try{tried=sessionStorage.getItem('mycasa_upd')||''}catch(e){}if(tried===m[1])return;
 const busy=()=>{const ae=document.activeElement;return !!((typeof GAME!=='undefined'&&GAME)||$('#sheet')?.classList.contains('open')||(ae&&['INPUT','TEXTAREA'].includes(ae.tagName)&&ae.value))};
